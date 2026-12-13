@@ -1,5 +1,330 @@
 <!DOCTYPE html>
 <html lang="fr">
-<head><meta charset="UTF-8"><title>Cortodron</title></head>
-<body><h1>Site en ligne sur cortodron.tech</h1></body>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f4ef">
+  <meta name="description" content="Quelques projets logiciels de dmtridrn : outils, systèmes et jeux.">
+  <title>dmtridrn — Projets</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f5f4ef;
+      --ink: #20211e;
+      --muted: #77786f;
+      --line: #deded5;
+      --accent: #c9ef5a;
+      --page-width: 1040px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    .page {
+      width: min(var(--page-width), calc(100% - 64px));
+      margin: 0 auto;
+    }
+
+    .topbar {
+      min-height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+      font-size: 13px;
+    }
+
+    .wordmark {
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      text-decoration: none;
+    }
+
+    .topbar nav {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .topbar nav a {
+      text-decoration: none;
+    }
+
+    .topbar nav a:hover,
+    .project-link:hover {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    .intro {
+      min-height: 430px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 72px 0 84px;
+    }
+
+    .eyebrow,
+    .section-label {
+      margin: 0;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      max-width: 800px;
+      margin: 22px 0 24px;
+      font-size: clamp(48px, 8vw, 94px);
+      font-weight: 500;
+      letter-spacing: -0.075em;
+      line-height: 0.98;
+    }
+
+    .intro-copy {
+      max-width: 440px;
+      margin: 0;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.65;
+    }
+
+    .intro-copy strong {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .projects {
+      padding: 28px 0 100px;
+      border-top: 1px solid var(--line);
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .section-heading p:last-child {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .project {
+      display: grid;
+      grid-template-columns: 64px minmax(0, 1fr) 120px 24px;
+      align-items: center;
+      gap: 20px;
+      min-height: 108px;
+      border-top: 1px solid var(--line);
+    }
+
+    .project-number,
+    .project-tech {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .project h2 {
+      margin: 0 0 7px;
+      font-size: 19px;
+      font-weight: 500;
+      letter-spacing: -0.035em;
+    }
+
+    .project-description {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .project-link {
+      justify-self: end;
+      color: var(--ink);
+      font-size: 18px;
+      text-decoration: none;
+    }
+
+    .footer {
+      min-height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .footer a {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    .footer a::before {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      content: "";
+    }
+
+    a:focus-visible {
+      outline: 2px solid var(--ink);
+      outline-offset: 4px;
+    }
+
+    @media (max-width: 640px) {
+      .page {
+        width: min(100% - 40px, var(--page-width));
+      }
+
+      .topbar {
+        min-height: 64px;
+      }
+
+      .topbar nav {
+        gap: 18px;
+      }
+
+      .intro {
+        min-height: 380px;
+        padding: 64px 0 72px;
+      }
+
+      .project {
+        grid-template-columns: 32px minmax(0, 1fr) 20px;
+        gap: 12px;
+        padding: 18px 0;
+      }
+
+      .project-tech {
+        grid-column: 2;
+        grid-row: 2;
+      }
+
+      .project-link {
+        grid-column: 3;
+        grid-row: 1;
+      }
+
+      .project h2 {
+        font-size: 17px;
+      }
+
+      .footer {
+        align-items: flex-start;
+        flex-direction: column;
+        justify-content: center;
+        padding: 18px 0;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <a class="wordmark" href="#" aria-label="Retour en haut">dmtridrn</a>
+      <nav aria-label="Navigation principale">
+        <a href="#projets">Projets</a>
+        <a href="https://github.com/dmtridrn" target="_blank" rel="noreferrer">GitHub ↗</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="intro" aria-labelledby="intro-title">
+        <p class="eyebrow">Portfolio · Développement logiciel</p>
+        <h1 id="intro-title">Des idées<br>mises en code.</h1>
+        <p class="intro-copy">
+          Une sélection de projets personnels autour des <strong>outils</strong>,
+          des <strong>systèmes</strong> et des <strong>jeux</strong>.
+        </p>
+      </section>
+
+      <section class="projects" id="projets" aria-labelledby="projects-title">
+        <div class="section-heading">
+          <p class="section-label" id="projects-title">Projets sélectionnés</p>
+          <p>01 — 04</p>
+        </div>
+
+        <article class="project">
+          <span class="project-number">01</span>
+          <div>
+            <h2>Rustake</h2>
+            <p class="project-description">Outil de build inspiré de make, avec détection par hachage et exécution parallèle.</p>
+          </div>
+          <span class="project-tech">Rust</span>
+          <a class="project-link" href="https://github.com/dmtridrn/rustake" target="_blank" rel="noreferrer" aria-label="Voir Rustake sur GitHub">↗</a>
+        </article>
+
+        <article class="project">
+          <span class="project-number">02</span>
+          <div>
+            <h2>Liquid War</h2>
+            <p class="project-description">Recréation du jeu en Java : interface JavaFX, adversaires IA et multijoueur local.</p>
+          </div>
+          <span class="project-tech">Java</span>
+          <a class="project-link" href="https://github.com/dmtridrn/liquidwar_java" target="_blank" rel="noreferrer" aria-label="Voir Liquid War sur GitHub">↗</a>
+        </article>
+
+        <article class="project">
+          <span class="project-number">03</span>
+          <div>
+            <h2>Erraid / Tadmor</h2>
+            <p class="project-description">Un démon et son client pour planifier et suivre des tâches en ligne de commande.</p>
+          </div>
+          <span class="project-tech">C</span>
+          <a class="project-link" href="https://github.com/dmtridrn/c-cron-daemon" target="_blank" rel="noreferrer" aria-label="Voir Erraid et Tadmor sur GitHub">↗</a>
+        </article>
+
+        <article class="project">
+          <span class="project-number">04</span>
+          <div>
+            <h2>Face blur</h2>
+            <p class="project-description">Un programme qui détecte et floute les visages dans une image.</p>
+          </div>
+          <span class="project-tech">Python</span>
+          <a class="project-link" href="https://github.com/dmtridrn/face_blur" target="_blank" rel="noreferrer" aria-label="Voir Face blur sur GitHub">↗</a>
+        </article>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>dmtridrn · cortodron.tech</span>
+      <a href="https://github.com/dmtridrn" target="_blank" rel="noreferrer">Retrouve-moi sur GitHub</a>
+    </footer>
+  </div>
+</body>
 </html>
