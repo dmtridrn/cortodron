@@ -42,61 +42,174 @@
               <defs>
                 <path id="pond-outline" d="M320 22C360 18 397 28 425 43C466 48 503 72 523 105C562 128 584 166 588 207C610 243 619 281 607 320C619 359 608 397 587 430C580 469 551 503 521 523C500 560 463 582 423 589C390 609 350 616 320 604C281 617 242 608 212 591C173 584 139 558 119 526C82 505 57 469 53 430C29 397 21 359 33 320C21 281 29 243 50 210C57 171 84 138 118 118C139 80 174 54 214 47C246 24 281 18 320 22Z" />
                 <path id="pond-water-edge" d="M320 67C354 64 386 73 410 85C446 88 478 109 493 135C527 155 544 184 547 218C568 248 575 282 565 320C575 355 566 388 547 414C541 448 516 476 489 492C472 524 440 544 408 550C377 568 345 572 320 562C286 573 254 565 230 550C196 544 169 522 151 496C120 478 98 448 94 414C73 388 66 355 76 320C66 284 74 250 93 222C99 188 122 160 151 144C168 112 199 91 233 85C259 69 291 64 320 67Z" />
-                <radialGradient id="pond-water" cx="30%" cy="35%" r="78%">
-                  <stop offset="0" stop-color="#5aaba9" stop-opacity=".85" />
-                  <stop offset=".34" stop-color="#146466" stop-opacity=".95" />
-                  <stop offset="1" stop-color="#146466" />
+
+                <!-- Berge / pourtour rocheux -->
+                <radialGradient id="pond-rim-grad" cx="28%" cy="26%" r="78%" fx="24%" fy="22%">
+                  <stop offset="0" stop-color="#ebe9cc" />
+                  <stop offset=".42" stop-color="#dcdbb8" />
+                  <stop offset=".76" stop-color="#b7c8b6" />
+                  <stop offset="1" stop-color="#89b0ab" />
                 </radialGradient>
-                <radialGradient id="left-reflection" cx="42%" cy="50%" r="60%">
-                  <stop offset="0" stop-color="#e2e2c4" stop-opacity=".55" />
-                  <stop offset=".44" stop-color="#5aaba9" stop-opacity=".48" />
-                  <stop offset="1" stop-color="#5aaba9" stop-opacity="0" />
+                <linearGradient id="pond-rim-lip" x1="18%" y1="15%" x2="84%" y2="86%">
+                  <stop offset="0" stop-color="#146466" stop-opacity=".35" />
+                  <stop offset=".5" stop-color="#5aaba9" stop-opacity=".14" />
+                  <stop offset="1" stop-color="#eb7a3a" stop-opacity=".36" />
+                </linearGradient>
+
+                <!-- Pierres & galets -->
+                <linearGradient id="stone-grad" x1="15%" y1="10%" x2="85%" y2="92%">
+                  <stop offset="0" stop-color="#9ad0cc" />
+                  <stop offset=".48" stop-color="#5aaba9" />
+                  <stop offset="1" stop-color="#247375" />
+                </linearGradient>
+                <linearGradient id="stone-grad-sun" x1="12%" y1="8%" x2="88%" y2="92%">
+                  <stop offset="0" stop-color="#e3d7af" />
+                  <stop offset=".42" stop-color="#7ec0b9" />
+                  <stop offset="1" stop-color="#2b7b7d" />
+                </linearGradient>
+
+                <!-- Eau & reflets coucher de soleil -->
+                <radialGradient id="pond-water" cx="28%" cy="30%" r="82%">
+                  <stop offset="0" stop-color="#3c8f8e" />
+                  <stop offset=".34" stop-color="#186b6d" />
+                  <stop offset=".76" stop-color="#146466" />
+                  <stop offset="1" stop-color="#0e4c4f" />
                 </radialGradient>
-                <filter id="soft-reflection" x="-40%" y="-70%" width="180%" height="240%">
-                  <feGaussianBlur stdDeviation="8" />
+                <radialGradient id="sunset-ambient-glow" cx="27%" cy="29%" r="58%">
+                  <stop offset="0" stop-color="#eb7a3a" stop-opacity=".36" />
+                  <stop offset=".42" stop-color="#e45240" stop-opacity=".2" />
+                  <stop offset=".78" stop-color="#c92f1c" stop-opacity=".06" />
+                  <stop offset="1" stop-color="#146466" stop-opacity="0" />
+                </radialGradient>
+                <linearGradient id="sunset-band-grad" x1="0%" y1="50%" x2="100%" y2="50%">
+                  <stop offset="0" stop-color="#c92f1c" stop-opacity="0" />
+                  <stop offset=".16" stop-color="#e45240" stop-opacity=".68" />
+                  <stop offset=".44" stop-color="#eb7a3a" stop-opacity=".88" />
+                  <stop offset=".6" stop-color="#f2a85c" stop-opacity=".92" />
+                  <stop offset=".84" stop-color="#e45240" stop-opacity=".58" />
+                  <stop offset="1" stop-color="#c92f1c" stop-opacity="0" />
+                </linearGradient>
+                <linearGradient id="sunset-core-grad" x1="0%" y1="50%" x2="100%" y2="50%">
+                  <stop offset="0" stop-color="#e45240" stop-opacity="0" />
+                  <stop offset=".24" stop-color="#eb7a3a" stop-opacity=".8" />
+                  <stop offset=".5" stop-color="#f2a85c" stop-opacity=".98" />
+                  <stop offset=".76" stop-color="#e45240" stop-opacity=".72" />
+                  <stop offset="1" stop-color="#e45240" stop-opacity="0" />
+                </linearGradient>
+
+                <!-- Filtre statique (bruit généré une seule fois, zéro coût CPU par frame) -->
+                <filter id="water-wave-filter" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">
+                  <feTurbulence type="fractalNoise" baseFrequency="0.015 0.062" numOctaves="2" seed="7" result="rippleNoise" />
+                  <feDisplacementMap in="SourceGraphic" in2="rippleNoise" scale="15" xChannelSelector="R" yChannelSelector="G" />
                 </filter>
+
                 <clipPath id="pond-water-clip">
                   <use href="#pond-water-edge" />
                 </clipPath>
                 <clipPath id="koi-body-clip">
                   <path d="M47 44C59 34 77 28 98 29C118 21 144 22 160 32C171 37 177 42 182 44C176 47 170 52 160 57C143 65 118 67 98 59C77 60 59 54 47 44Z" />
                 </clipPath>
+
+                <linearGradient id="koi-gold-body" x1="15%" y1="15%" x2="85%" y2="85%">
+                  <stop offset="0" stop-color="#f5be76" />
+                  <stop offset=".55" stop-color="#eb7a3a" />
+                  <stop offset="1" stop-color="#d44d31" />
+                </linearGradient>
+
                 <path id="koi-route-one" d="M170 260C170 192 238 150 320 150C402 150 470 192 470 260C470 328 402 370 320 370C238 370 170 328 170 260Z" />
                 <path id="koi-route-two" d="M390 205C460 190 520 230 520 300C520 370 465 415 400 400C335 385 330 325 350 270C365 230 375 215 390 205Z" />
                 <path id="koi-route-three" d="M220 420C270 385 360 390 405 430C450 470 410 515 340 520C270 525 205 495 195 460C190 442 200 430 220 420Z" />
-                <symbol id="koi-shape" viewBox="0 0 200 88">
+
+                <!-- Koï 1 : Kohaku ivoire & rouge vermillon -->
+                <symbol id="koi-kohaku" viewBox="0 0 200 88">
                   <g class="koi-tail">
-                    <path d="M52 44C38 40 27 27 16 21C22 34 22 40 18 44C22 48 22 54 16 67C29 61 39 48 52 44Z" fill="#e2e2c4" stroke="#146466" stroke-width="3" stroke-linejoin="round" />
+                    <path d="M52 44C38 40 27 27 16 21C22 34 22 40 18 44C22 48 22 54 16 67C29 61 39 48 52 44Z" fill="#e2e2c4" stroke="#0d2c2e" stroke-width="3" stroke-linejoin="round" />
                     <path d="M31 40C26 35 23 30 20 25M31 48C26 53 23 58 20 63" fill="none" stroke="#5aaba9" stroke-width="2" />
                   </g>
                   <g class="koi-body">
-                  <path d="M91 46C77 51 68 62 57 68C61 57 60 50 54 45C61 40 62 33 57 22C70 29 79 38 93 41Z" fill="#e2e2c4" stroke="#146466" stroke-width="3" stroke-linejoin="round" />
-                  <path d="M48 44C59 34 77 28 98 29C118 21 144 22 160 32C171 37 177 42 182 44C176 47 170 52 160 57C143 65 118 67 98 59C77 60 59 54 48 44Z" fill="#e2e2c4" stroke="#146466" stroke-width="3" stroke-linejoin="round" />
-                  <g clip-path="url(#koi-body-clip)">
-                    <path d="M88 25C98 28 102 35 98 42C94 48 83 48 78 43C74 36 78 28 88 25Z" fill="#c92f1c" />
-                    <path d="M123 22C135 24 142 30 140 38C137 44 126 46 118 42C113 36 115 27 123 22Z" fill="#c92f1c" />
-                    <path d="M146 44C152 39 164 39 170 44C165 50 155 54 147 51Z" fill="#c92f1c" />
-                    <path d="M63 41C68 36 76 37 80 43C78 49 69 51 63 47Z" fill="#c92f1c" />
-                    <path d="M105 30C108 34 108 38 106 41M130 48C132 52 131 56 128 59M84 50C87 53 87 56 85 59" fill="none" stroke="#146466" stroke-opacity=".45" stroke-width="1.5" />
+                    <path d="M91 46C77 51 68 62 57 68C61 57 60 50 54 45C61 40 62 33 57 22C70 29 79 38 93 41Z" fill="#e2e2c4" stroke="#0d2c2e" stroke-width="3" stroke-linejoin="round" />
+                    <path d="M48 44C59 34 77 28 98 29C118 21 144 22 160 32C171 37 177 42 182 44C176 47 170 52 160 57C143 65 118 67 98 59C77 60 59 54 48 44Z" fill="#e2e2c4" stroke="#0d2c2e" stroke-width="3" stroke-linejoin="round" />
+                    <g clip-path="url(#koi-body-clip)">
+                      <path d="M88 25C98 28 102 35 98 42C94 48 83 48 78 43C74 36 78 28 88 25Z" fill="#c92f1c" />
+                      <path d="M123 22C135 24 142 30 140 38C137 44 126 46 118 42C113 36 115 27 123 22Z" fill="#c92f1c" />
+                      <path d="M146 44C152 39 164 39 170 44C165 50 155 54 147 51Z" fill="#c92f1c" />
+                      <path d="M63 41C68 36 76 37 80 43C78 49 69 51 63 47Z" fill="#c92f1c" />
+                      <path d="M105 30C108 34 108 38 106 41M130 48C132 52 131 56 128 59M84 50C87 53 87 56 85 59" fill="none" stroke="#146466" stroke-opacity=".45" stroke-width="1.5" />
+                    </g>
+                    <path d="M160 35C166 34 173 38 179 44C174 50 167 53 160 52C165 47 165 40 160 35Z" fill="#e2e2c4" stroke="#0d2c2e" stroke-width="2" />
+                    <circle cx="169" cy="40" r="2.8" fill="#0d2c2e" />
+                    <circle cx="169.7" cy="39.3" r=".8" fill="#e2e2c4" />
+                    <path d="M178 47C183 49 186 51 189 54M178 44C184 42 187 42 190 43" fill="none" stroke="#0d2c2e" stroke-width="1.6" stroke-linecap="round" />
+                    <path class="koi-fin" d="M109 26C113 20 119 18 125 20C121 25 116 28 110 29Z" fill="#e2e2c4" stroke="#0d2c2e" stroke-width="2" />
+                    <path class="koi-fin koi-fin--near" d="M112 61C117 65 123 65 128 61C124 57 118 56 113 58Z" fill="#e2e2c4" stroke="#0d2c2e" stroke-width="2" />
+                    <path d="M57 44C63 42 68 42 73 44" fill="none" stroke="#5aaba9" stroke-width="1.5" opacity=".8" />
                   </g>
-                  <path d="M160 35C166 34 173 38 179 44C174 50 167 53 160 52C165 47 165 40 160 35Z" fill="#e2e2c4" stroke="#146466" stroke-width="2" />
-                  <circle cx="169" cy="40" r="2.8" fill="#146466" />
-                  <circle cx="169.7" cy="39.3" r=".8" fill="#e2e2c4" />
-                  <path d="M178 47C183 49 186 51 189 54M178 44C184 42 187 42 190 43" fill="none" stroke="#146466" stroke-width="1.6" stroke-linecap="round" />
-                  <path class="koi-fin" d="M109 26C113 20 119 18 125 20C121 25 116 28 110 29Z" fill="#e2e2c4" stroke="#146466" stroke-width="2" />
-                  <path class="koi-fin koi-fin--near" d="M112 61C117 65 123 65 128 61C124 57 118 56 113 58Z" fill="#e2e2c4" stroke="#146466" stroke-width="2" />
-                  <path d="M57 44C63 42 68 42 73 44" fill="none" stroke="#5aaba9" stroke-width="1.5" opacity=".8" />
+                </symbol>
+
+                <!-- Koï 2 : Yamabuki Ogon dorée-orangée -->
+                <symbol id="koi-yamabuki" viewBox="0 0 200 88">
+                  <g class="koi-tail">
+                    <path d="M52 44C38 40 27 27 16 21C22 34 22 40 18 44C22 48 22 54 16 67C29 61 39 48 52 44Z" fill="#f5be76" stroke="#0d2c2e" stroke-width="3" stroke-linejoin="round" />
+                    <path d="M31 40C26 35 23 30 20 25M31 48C26 53 23 58 20 63" fill="none" stroke="#e2e2c4" stroke-width="1.8" opacity=".75" />
+                  </g>
+                  <g class="koi-body">
+                    <path d="M91 46C77 51 68 62 57 68C61 57 60 50 54 45C61 40 62 33 57 22C70 29 79 38 93 41Z" fill="#f5be76" stroke="#0d2c2e" stroke-width="3" stroke-linejoin="round" />
+                    <path d="M48 44C59 34 77 28 98 29C118 21 144 22 160 32C171 37 177 42 182 44C176 47 170 52 160 57C143 65 118 67 98 59C77 60 59 54 48 44Z" fill="url(#koi-gold-body)" stroke="#0d2c2e" stroke-width="3" stroke-linejoin="round" />
+                    <g clip-path="url(#koi-body-clip)">
+                      <path d="M72 34C96 29 124 30 148 37C134 42 104 42 72 34Z" fill="#e2e2c4" opacity=".45" />
+                      <path d="M96 47C108 43 122 44 128 51C122 58 106 58 96 52Z" fill="#c92f1c" opacity=".68" />
+                      <path d="M106 32C109 36 109 40 107 43M124 33C127 37 127 41 125 44M88 48C91 51 91 55 89 58" fill="none" stroke="#0d2c2e" stroke-opacity=".35" stroke-width="1.5" />
+                    </g>
+                    <path d="M160 35C166 34 173 38 179 44C174 50 167 53 160 52C165 47 165 40 160 35Z" fill="#f5be76" stroke="#0d2c2e" stroke-width="2" />
+                    <circle cx="169" cy="40" r="2.8" fill="#0d2c2e" />
+                    <circle cx="169.7" cy="39.3" r=".8" fill="#e2e2c4" />
+                    <path d="M178 47C183 49 186 51 189 54M178 44C184 42 187 42 190 43" fill="none" stroke="#0d2c2e" stroke-width="1.6" stroke-linecap="round" />
+                    <path class="koi-fin" d="M109 26C113 20 119 18 125 20C121 25 116 28 110 29Z" fill="#f5be76" stroke="#0d2c2e" stroke-width="2" />
+                    <path class="koi-fin koi-fin--near" d="M112 61C117 65 123 65 128 61C124 57 118 56 113 58Z" fill="#f5be76" stroke="#0d2c2e" stroke-width="2" />
+                    <path d="M57 44C63 42 68 42 73 44" fill="none" stroke="#e2e2c4" stroke-width="1.5" opacity=".75" />
+                  </g>
+                </symbol>
+
+                <!-- Koï 3 : Sanke ivoire, corail & petites marques pétrole -->
+                <symbol id="koi-sanke" viewBox="0 0 200 88">
+                  <g class="koi-tail">
+                    <path d="M52 44C38 40 27 27 16 21C22 34 22 40 18 44C22 48 22 54 16 67C29 61 39 48 52 44Z" fill="#e2e2c4" stroke="#0d2c2e" stroke-width="3" stroke-linejoin="round" />
+                    <path d="M31 40C26 35 23 30 20 25M31 48C26 53 23 58 20 63" fill="none" stroke="#e45240" stroke-width="1.8" opacity=".7" />
+                  </g>
+                  <g class="koi-body">
+                    <path d="M91 46C77 51 68 62 57 68C61 57 60 50 54 45C61 40 62 33 57 22C70 29 79 38 93 41Z" fill="#e2e2c4" stroke="#0d2c2e" stroke-width="3" stroke-linejoin="round" />
+                    <path d="M48 44C59 34 77 28 98 29C118 21 144 22 160 32C171 37 177 42 182 44C176 47 170 52 160 57C143 65 118 67 98 59C77 60 59 54 48 44Z" fill="#e2e2c4" stroke="#0d2c2e" stroke-width="3" stroke-linejoin="round" />
+                    <g clip-path="url(#koi-body-clip)">
+                      <path d="M104 23C117 22 128 28 125 36C121 43 108 42 101 36C98 31 99 26 104 23Z" fill="#e45240" />
+                      <path d="M74 44C84 41 94 45 92 53C89 59 77 60 70 54C67 50 69 46 74 44Z" fill="#e45240" />
+                      <circle cx="155" cy="44" r="5.5" fill="#c92f1c" />
+                      <ellipse cx="136" cy="49" rx="6" ry="3.5" fill="#146466" />
+                      <ellipse cx="92" cy="34" rx="5" ry="3" fill="#146466" />
+                      <ellipse cx="64" cy="41" rx="4" ry="2.6" fill="#146466" />
+                    </g>
+                    <path d="M160 35C166 34 173 38 179 44C174 50 167 53 160 52C165 47 165 40 160 35Z" fill="#e2e2c4" stroke="#0d2c2e" stroke-width="2" />
+                    <circle cx="169" cy="40" r="2.8" fill="#0d2c2e" />
+                    <circle cx="169.7" cy="39.3" r=".8" fill="#e2e2c4" />
+                    <path d="M178 47C183 49 186 51 189 54M178 44C184 42 187 42 190 43" fill="none" stroke="#0d2c2e" stroke-width="1.6" stroke-linecap="round" />
+                    <path class="koi-fin" d="M109 26C113 20 119 18 125 20C121 25 116 28 110 29Z" fill="#e2e2c4" stroke="#0d2c2e" stroke-width="2" />
+                    <path class="koi-fin koi-fin--near" d="M112 61C117 65 123 65 128 61C124 57 118 56 113 58Z" fill="#e2e2c4" stroke="#0d2c2e" stroke-width="2" />
+                    <path d="M57 44C63 42 68 42 73 44" fill="none" stroke="#5aaba9" stroke-width="1.5" opacity=".8" />
                   </g>
                 </symbol>
               </defs>
-              <use href="#pond-outline" fill="#e2e2c4" stroke="#146466" stroke-width="5" />
-              <use href="#pond-outline" fill="none" stroke="#5aaba9" stroke-width="2" stroke-dasharray="2 8" opacity=".72" />
+
+              <!-- Pourtour / berge en dégradé -->
+              <use href="#pond-outline" fill="url(#pond-rim-grad)" stroke="#0d2c2e" stroke-width="5" />
+              <use href="#pond-outline" fill="none" stroke="#f2f0d8" stroke-width="2" stroke-dasharray="2 8" opacity=".6" />
               <g fill="none" stroke="#146466" stroke-linecap="round">
-                <path d="M171 59C181 76 191 91 207 104M78 144C103 153 126 166 143 182M37 280C55 285 72 292 87 305M52 419C77 408 94 397 108 380M144 541C151 520 163 503 180 489M286 606C280 581 275 563 280 545M431 588C414 565 404 548 404 527M552 498C527 483 508 470 494 449M607 357C581 360 562 357 542 346M570 199C548 205 528 216 510 232M448 47C435 68 427 87 425 105M286 26C294 49 300 67 298 89" stroke-width="3" opacity=".28" />
-                <path d="M100 102C116 116 127 129 136 145M234 39C239 58 242 72 241 88M387 39C379 57 372 72 370 89M535 122C518 133 505 145 496 160M590 266C570 270 554 277 539 289M575 421C557 412 542 402 529 387M465 547C454 529 446 513 444 496M329 600C336 579 340 562 338 544M181 581C191 560 200 543 213 530M60 474C77 462 91 449 103 433M34 347C54 344 70 338 86 328M64 202C82 210 97 220 109 234" stroke-width="2.5" opacity=".24" />
-                <use href="#pond-outline" stroke-width="2" stroke-dasharray="18 4 25 5 15 4" opacity=".45" />
+                <path d="M171 59C181 76 191 91 207 104M78 144C103 153 126 166 143 182M37 280C55 285 72 292 87 305M52 419C77 408 94 397 108 380M144 541C151 520 163 503 180 489M286 606C280 581 275 563 280 545M431 588C414 565 404 548 404 527M552 498C527 483 508 470 494 449M607 357C581 360 562 357 542 346M570 199C548 205 528 216 510 232M448 47C435 68 427 87 425 105M286 26C294 49 300 67 298 89" stroke-width="3" opacity=".32" />
+                <path d="M100 102C116 116 127 129 136 145M234 39C239 58 242 72 241 88M387 39C379 57 372 72 370 89M535 122C518 133 505 145 496 160M590 266C570 270 554 277 539 289M575 421C557 412 542 402 529 387M465 547C454 529 446 513 444 496M329 600C336 579 340 562 338 544M181 581C191 560 200 543 213 530M60 474C77 462 91 449 103 433M34 347C54 344 70 338 86 328M64 202C82 210 97 220 109 234" stroke-width="2.5" opacity=".26" />
+                <use href="#pond-outline" stroke-width="2" stroke-dasharray="18 4 25 5 15 4" opacity=".42" />
               </g>
-              <g fill="#5aaba9" opacity=".72">
+              <use href="#pond-water-edge" fill="none" stroke="url(#pond-rim-lip)" stroke-width="14" />
+
+              <!-- Ombres des pierres sur la berge -->
+              <g class="pond-stones-shadow" transform="translate(2.5 3.5)" fill="#0d2c2e" opacity=".25">
                 <path d="M79 166C89 151 104 146 117 151C124 156 120 165 109 169C98 172 91 180 80 181Z" />
                 <path d="M106 438C115 427 127 425 135 432C140 438 134 446 124 449C116 453 108 450 103 447Z" />
                 <path d="M493 150C505 143 519 148 522 158C523 166 514 171 504 168C494 168 488 160 493 150Z" />
@@ -112,9 +225,110 @@
                 <circle cx="453" cy="563" r="5" />
                 <circle cx="190" cy="72" r="4" />
               </g>
-              <use href="#pond-water-edge" fill="url(#pond-water)" stroke="#146466" stroke-width="6" />
+
+              <!-- Pierres & galets en dégradé -->
+              <g class="pond-stones" stroke="#0d2c2e" stroke-width="1.4" stroke-opacity=".48">
+                <path d="M79 166C89 151 104 146 117 151C124 156 120 165 109 169C98 172 91 180 80 181Z" fill="url(#stone-grad-sun)" />
+                <path d="M106 438C115 427 127 425 135 432C140 438 134 446 124 449C116 453 108 450 103 447Z" fill="url(#stone-grad)" />
+                <path d="M493 150C505 143 519 148 522 158C523 166 514 171 504 168C494 168 488 160 493 150Z" fill="url(#stone-grad)" />
+                <path d="M480 490C491 478 505 477 512 485C516 493 509 501 499 502C490 504 483 499 480 490Z" fill="url(#stone-grad)" />
+                <path d="M209 566C218 556 231 555 238 562C243 570 235 577 225 578C217 580 210 574 209 566Z" fill="url(#stone-grad)" />
+                <path d="M401 78C411 68 425 68 431 76C434 84 427 90 417 90C408 91 402 86 401 78Z" fill="url(#stone-grad-sun)" />
+                <path d="M131 115C137 106 147 105 152 111C155 117 150 122 143 123C137 124 132 121 131 115Z" fill="url(#stone-grad-sun)" />
+                <path d="M548 178C556 172 565 175 566 182C566 188 559 191 553 188C548 186 546 182 548 178Z" fill="url(#stone-grad)" />
+                <path d="M549 447C558 440 567 443 569 450C570 456 563 460 557 458C551 457 548 452 549 447Z" fill="url(#stone-grad)" />
+                <path d="M248 588C254 581 263 582 266 588C268 594 263 598 257 598C251 598 247 594 248 588Z" fill="url(#stone-grad)" />
+                <circle cx="87" cy="391" r="5" fill="url(#stone-grad)" />
+                <circle cx="521" cy="259" r="4" fill="url(#stone-grad)" />
+                <circle cx="453" cy="563" r="5" fill="url(#stone-grad)" />
+                <circle cx="190" cy="72" r="4" fill="url(#stone-grad-sun)" />
+              </g>
+
+              <use href="#pond-water-edge" fill="url(#pond-water)" stroke="#0d2c2e" stroke-width="6" />
               <use href="#pond-water-edge" fill="none" stroke="#e2e2c4" stroke-opacity=".55" stroke-width="2" />
               <g clip-path="url(#pond-water-clip)">
+                <rect x="40" y="40" width="560" height="560" fill="url(#sunset-ambient-glow)" />
+
+                <g class="water-caustics water-caustics--one" fill="none" stroke="#5aaba9" stroke-linecap="round">
+                  <path d="M72 195C136 162 204 166 266 196C328 226 396 222 464 185C506 162 542 162 576 180" stroke-width="14" opacity=".14" />
+                  <path d="M64 292C140 258 212 264 282 296C352 328 424 322 498 282C532 264 558 264 582 276" stroke-width="18" opacity=".12" />
+                  <path d="M84 396C154 362 222 366 290 398C358 430 428 426 496 388C530 369 556 368 580 380" stroke-width="15" opacity=".13" />
+                  <path d="M114 494C178 466 242 468 304 496C366 524 430 520 492 486" stroke-width="12" opacity=".12" />
+                </g>
+
+                <g class="water-caustics water-caustics--two" fill="none" stroke="#5aaba9" stroke-linecap="round">
+                  <path d="M90 144C152 174 218 172 282 142C346 112 412 116 476 148" stroke-width="10" opacity=".15" />
+                  <path d="M62 246C132 280 206 278 278 244C350 210 422 214 494 250C530 268 558 268 584 254" stroke-width="13" opacity=".14" />
+                  <path d="M76 350C148 384 220 382 292 348C364 314 436 318 508 352" stroke-width="14" opacity=".13" />
+                  <path d="M104 452C172 482 238 480 306 448C374 416 440 418 506 450" stroke-width="11" opacity=".13" />
+                </g>
+
+                <g class="sunset-reflections" filter="url(#water-wave-filter)">
+                  <g class="sunset-band sunset-band--odd">
+                    <rect x="96" y="164" width="164" height="10" rx="5" fill="url(#sunset-band-grad)" opacity=".72" />
+                    <rect x="82" y="204" width="228" height="14" rx="7" fill="url(#sunset-band-grad)" opacity=".88" />
+                    <rect x="108" y="252" width="236" height="16" rx="8" fill="url(#sunset-band-grad)" opacity=".85" />
+                    <rect x="132" y="302" width="194" height="12" rx="6" fill="url(#sunset-band-grad)" opacity=".74" />
+                    <rect x="162" y="346" width="144" height="9" rx="4.5" fill="url(#sunset-band-grad)" opacity=".56" />
+                  </g>
+
+                  <g class="sunset-band sunset-band--even">
+                    <rect x="114" y="184" width="188" height="12" rx="6" fill="url(#sunset-band-grad)" opacity=".82" />
+                    <rect x="90" y="228" width="254" height="17" rx="8.5" fill="url(#sunset-band-grad)" opacity=".92" />
+                    <rect x="118" y="278" width="222" height="14" rx="7" fill="url(#sunset-band-grad)" opacity=".8" />
+                    <rect x="148" y="324" width="174" height="11" rx="5.5" fill="url(#sunset-band-grad)" opacity=".64" />
+                    <rect x="292" y="196" width="118" height="8" rx="4" fill="url(#sunset-band-grad)" opacity=".45" />
+                    <rect x="318" y="266" width="128" height="9" rx="4.5" fill="url(#sunset-band-grad)" opacity=".42" />
+                  </g>
+
+                  <g class="sunset-glint-lines" fill="none" stroke-linecap="round">
+                    <path d="M114 190C156 184 198 192 246 186" stroke="url(#sunset-core-grad)" stroke-width="3.5" />
+                    <path d="M98 214C152 206 206 218 268 210" stroke="url(#sunset-core-grad)" stroke-width="4.5" />
+                    <path d="M110 236C168 228 226 240 294 231" stroke="url(#sunset-core-grad)" stroke-width="5" />
+                    <path d="M126 260C178 253 230 263 288 256" stroke="url(#sunset-core-grad)" stroke-width="4" />
+                    <path d="M142 286C190 280 232 288 282 282" stroke="url(#sunset-core-grad)" stroke-width="3.5" />
+                    <path d="M164 312C202 307 238 313 276 308" stroke="url(#sunset-core-grad)" stroke-width="3" />
+                    <path d="M184 338C214 334 242 338 272 334" stroke="url(#sunset-core-grad)" stroke-width="2.5" opacity=".85" />
+                  </g>
+                </g>
+
+                <g class="water-wave-train water-wave-train--1" fill="none" stroke-linecap="round">
+                  <path d="M82 246C136 226 186 232 238 244C286 255 332 246 376 224" stroke="#f2a85c" stroke-width="2.2" opacity=".46" />
+                  <path d="M104 328C156 308 206 314 256 326C302 337 346 328 388 308" stroke="#eb7a3a" stroke-width="2" opacity=".4" />
+                  <path d="M294 176C342 158 388 162 432 178C468 190 502 186 534 170" stroke="#5aaba9" stroke-width="2" opacity=".45" />
+                </g>
+
+                <g class="water-wave-train water-wave-train--2" fill="none" stroke-linecap="round">
+                  <path d="M76 286C132 266 184 272 236 284C284 295 330 286 374 266" stroke="#e45240" stroke-width="2" opacity=".42" />
+                  <path d="M352 258C398 242 442 246 484 262C514 274 540 272 564 260" stroke="#5aaba9" stroke-width="2.2" opacity=".44" />
+                  <path d="M126 398C178 378 228 382 278 396C324 408 368 402 412 382" stroke="#5aaba9" stroke-width="2" opacity=".42" />
+                  <path d="M248 468C298 450 346 454 394 468C432 480 468 476 502 460" stroke="#5aaba9" stroke-width="1.8" opacity=".38" />
+                </g>
+
+                <!-- Carpes koï (3 variantes distinctes) -->
+                <g class="koi-swimmer">
+                  <animateMotion dur="25s" repeatCount="indefinite" rotate="auto">
+                    <mpath href="#koi-route-one" />
+                  </animateMotion>
+                  <path class="koi-wake" d="M-65 -7C-83 -12 -94 -10 -109 -3M-65 7C-83 12 -94 10 -109 3" />
+                  <use href="#koi-kohaku" x="-67" y="-29.5" width="134" height="59" />
+                </g>
+                <g class="koi-swimmer">
+                  <animateMotion dur="31s" repeatCount="indefinite" rotate="auto">
+                    <mpath href="#koi-route-two" />
+                  </animateMotion>
+                  <path class="koi-wake" d="M-57 -6C-74 -11 -85 -9 -98 -3M-57 6C-74 11 -85 9 -98 3" />
+                  <use href="#koi-yamabuki" x="-58" y="-25.5" width="116" height="51" />
+                </g>
+                <g class="koi-swimmer">
+                  <animateMotion dur="36s" repeatCount="indefinite" rotate="auto">
+                    <mpath href="#koi-route-three" />
+                  </animateMotion>
+                  <path class="koi-wake" d="M-50 -5C-65 -10 -74 -8 -86 -3M-50 5C-65 10 -74 8 -86 3" />
+                  <use href="#koi-sanke" x="-51" y="-22.5" width="102" height="45" />
+                </g>
+
+                <!-- Ronds dans l'eau placés AU-DESSUS des poissons -->
                 <g class="pond-ripples">
                   <g class="pond-ripple" data-ripple-spot="1" transform="translate(166 435)">
                     <circle class="ripple-wave" r="4" />
@@ -152,195 +366,253 @@
                     <circle class="ripple-wave" r="4" />
                   </g>
                 </g>
-                <g class="water-glint">
-                  <ellipse cx="198" cy="239" rx="125" ry="45" fill="url(#left-reflection)" filter="url(#soft-reflection)" transform="rotate(-31 198 239)" />
-                  <ellipse cx="233" cy="294" rx="85" ry="25" fill="url(#left-reflection)" filter="url(#soft-reflection)" transform="rotate(-31 233 294)" />
-                  <path d="M67 244C123 209 164 201 213 211C263 221 300 211 335 184" fill="none" stroke="#5aaba9" stroke-width="18" stroke-linecap="round" opacity=".23" filter="url(#soft-reflection)" />
-                  <path d="M84 248C139 218 175 214 220 222C263 230 296 221 324 202" fill="none" stroke="#e2e2c4" stroke-width="3" stroke-linecap="round" opacity=".52" />
+
+                <g class="water-surface-overlay" fill="none" stroke-linecap="round">
+                  <path d="M106 222C164 202 218 208 272 220" stroke="#f2a85c" stroke-width="2" opacity=".34" />
+                  <path d="M128 272C182 254 232 260 282 270" stroke="#eb7a3a" stroke-width="1.8" opacity=".3" />
+                  <path d="M105 169C171 131 243 129 309 151C382 176 435 162 493 129" stroke="#5aaba9" stroke-width="2" stroke-dasharray="6 12" opacity=".35" />
+                  <path d="M80 450C141 409 203 403 259 420C325 440 393 429 455 390" stroke="#5aaba9" stroke-width="2" stroke-dasharray="8 14" opacity=".32" />
                 </g>
-                <g class="water-glint water-glint--second">
-                  <path d="M92 336C150 302 194 299 238 312C280 324 322 315 356 286" fill="none" stroke="#5aaba9" stroke-width="12" stroke-linecap="round" opacity=".3" filter="url(#soft-reflection)" />
-                  <path d="M114 340C160 314 199 314 238 324C271 333 304 328 330 310" fill="none" stroke="#e2e2c4" stroke-width="2.5" stroke-linecap="round" opacity=".48" />
-                  <path d="M147 394C194 375 230 378 265 391C299 404 330 397 355 379" fill="none" stroke="#5aaba9" stroke-width="9" stroke-linecap="round" opacity=".22" />
-                </g>
-                <g class="water-current" fill="none" stroke="#5aaba9" stroke-linecap="round" opacity=".38">
-                  <path d="M79 282C121 258 157 253 193 261C224 268 250 267 278 255" stroke-width="2" stroke-dasharray="23 34" />
-                  <path d="M300 176C340 157 375 158 408 174C436 187 462 186 490 170" stroke-width="1.7" stroke-dasharray="17 31" />
-                  <path d="M363 262C399 247 434 251 464 268C486 280 506 280 527 270" stroke-width="2.2" stroke-dasharray="26 39" />
-                  <path d="M108 375C144 354 176 351 209 361C237 370 260 368 284 357" stroke-width="1.8" stroke-dasharray="19 29" />
-                  <path d="M278 457C320 441 354 444 386 458C411 470 436 469 462 456" stroke-width="2" stroke-dasharray="21 35" />
-                  <path d="M170 485C199 471 224 471 249 481C269 490 289 489 308 480" stroke-width="1.6" stroke-dasharray="14 27" />
-                </g>
-                <g class="koi-swimmer">
-                  <animateMotion dur="25s" repeatCount="indefinite" rotate="auto">
-                    <mpath href="#koi-route-one" />
-                  </animateMotion>
-                  <path class="koi-wake" d="M-65 -7C-83 -12 -94 -10 -109 -3M-65 7C-83 12 -94 10 -109 3" />
-                  <use href="#koi-shape" x="-67" y="-29.5" width="134" height="59" />
-                </g>
-                <g class="koi-swimmer">
-                  <animateMotion dur="31s" repeatCount="indefinite" rotate="auto">
-                    <mpath href="#koi-route-two" />
-                  </animateMotion>
-                  <path class="koi-wake" d="M-57 -6C-74 -11 -85 -9 -98 -3M-57 6C-74 11 -85 9 -98 3" />
-                  <use href="#koi-shape" x="-59" y="-26" width="118" height="52" />
-                </g>
-                <g class="koi-swimmer">
-                  <animateMotion dur="36s" repeatCount="indefinite" rotate="auto">
-                    <mpath href="#koi-route-three" />
-                  </animateMotion>
-                  <path class="koi-wake" d="M-50 -5C-65 -10 -74 -8 -86 -3M-50 5C-65 10 -74 8 -86 3" />
-                  <use href="#koi-shape" x="-52" y="-23" width="104" height="46" />
-                </g>
-                <path d="M105 169C171 131 243 129 309 151C382 176 435 162 493 129M80 450C141 409 203 403 259 420C325 440 393 429 455 390" fill="none" stroke="#5aaba9" stroke-width="2" stroke-dasharray="2 10" stroke-linecap="round" opacity=".32" />
-                <path d="M121 190C176 159 231 159 287 176M348 467C397 457 435 436 466 407M127 383C177 357 215 354 253 364" fill="none" stroke="#e2e2c4" stroke-width="1.5" stroke-linecap="round" opacity=".28" />
+
+                <use class="pond-shore-lap" href="#pond-water-edge" fill="none" stroke="#eb7a3a" stroke-width="4" opacity=".24" />
               </g>
             </svg>
+
+            <!-- Grenouille pixel-art avec ombrage par paliers, rotation directionnelle et saut parabolique -->
             <button class="pond-frog" id="pond-frog" type="button" aria-label="Grenouille assise, cliquer pour sauter vers un nénuphar au hasard">
-              <svg viewBox="0 0 128 96" aria-hidden="true">
-                <g class="frog-front-leg frog-front-leg--left" fill="var(--background)">
-                  <path d="M28 20H44V48H36V44H24V36H16V28H24V24H28Z" />
-                  <rect x="8" y="28" width="12" height="12" />
-                  <rect x="20" y="40" width="12" height="8" />
-                </g>
-                <g class="frog-front-leg frog-front-leg--right" fill="var(--background)">
-                  <path d="M84 20H100V24H104V28H112V36H104V44H92V48H84Z" />
-                  <rect x="108" y="28" width="12" height="12" />
-                  <rect x="96" y="40" width="12" height="8" />
-                </g>
-                <g class="frog-hind-leg frog-hind-leg--left" fill="var(--background)">
-                  <path d="M32 56H48V76H40V84H32V88H20V84H12V76H8V68H16V60H24V56Z" />
-                  <rect x="8" y="76" width="12" height="12" />
-                  <rect x="24" y="84" width="12" height="8" />
-                </g>
-                <g class="frog-hind-leg frog-hind-leg--right" fill="var(--background)">
-                  <path d="M80 56H96V60H104V68H112V76H108V84H100V88H88V84H80V76H72Z" />
-                  <rect x="108" y="76" width="12" height="12" />
-                  <rect x="92" y="84" width="12" height="8" />
-                </g>
-                <g class="frog-front-leg frog-front-leg--left" fill="var(--accent)">
-                  <path d="M28 24H40V44H32V40H24V36H20V32H24V28H28Z" />
-                  <rect x="12" y="32" width="8" height="4" />
-                </g>
-                <g class="frog-front-leg frog-front-leg--right" fill="var(--accent)">
-                  <path d="M88 24H100V28H104V32H108V36H104V40H96V44H88Z" />
-                  <rect x="108" y="32" width="8" height="4" />
-                </g>
-                <g class="frog-hind-leg frog-hind-leg--left" fill="var(--accent)">
-                  <path d="M32 60H44V72H36V80H28V84H20V80H16V76H12V68H20V64H28Z" />
-                  <rect x="12" y="76" width="8" height="8" />
-                  <rect x="24" y="84" width="12" height="4" />
-                </g>
-                <g class="frog-hind-leg frog-hind-leg--right" fill="var(--accent)">
-                  <path d="M84 60H96V64H104V68H112V76H108V80H104V84H96V80H88V72H80Z" />
-                  <rect x="108" y="76" width="8" height="8" />
-                  <rect x="92" y="84" width="12" height="4" />
-                </g>
-                <g fill="var(--background)">
-                  <path d="M44 16H84V20H92V28H100V40H96V60H92V68H84V72H76V76H52V72H44V68H36V64H32V44H36V32H40V24H44Z" />
-                </g>
-                <g fill="var(--accent)">
-                  <path d="M48 20H80V24H88V32H92V40H88V56H84V64H76V68H52V64H44V60H36V44H40V32H44V24H48Z" />
-                </g>
-                <g fill="var(--line)">
-                  <rect x="48" y="24" width="8" height="8" />
-                  <rect x="76" y="24" width="8" height="8" />
-                </g>
-                <g fill="var(--foreground)">
-                  <rect x="50" y="24" width="2" height="2" />
-                  <rect x="78" y="24" width="2" height="2" />
-                </g>
-                <path d="M64 40V60M60 52H56M68 56H72" fill="none" stroke="var(--line)" stroke-width="3" />
-                <g fill="var(--muted)">
-                  <rect x="48" y="44" width="4" height="4" />
-                  <rect x="76" y="48" width="4" height="4" />
-                  <rect x="56" y="60" width="4" height="4" />
-                  <rect x="72" y="64" width="4" height="4" />
-                </g>
-              </svg>
+              <span class="frog-rotator" id="frog-rotator">
+                <span class="frog-shadow" aria-hidden="true"></span>
+                <span class="frog-hopper">
+                  <svg viewBox="0 0 128 96" aria-hidden="true">
+                    <!-- Contours pixel-art (fixes en mode clair et sombre) -->
+                    <g class="frog-front-leg frog-front-leg--left" fill="var(--pond-ink)">
+                      <path d="M28 20H44V48H36V44H24V36H16V28H24V24H28Z" />
+                      <rect x="8" y="28" width="12" height="12" />
+                      <rect x="20" y="40" width="12" height="8" />
+                    </g>
+                    <g class="frog-front-leg frog-front-leg--right" fill="var(--pond-ink)">
+                      <path d="M84 20H100V24H104V28H112V36H104V44H92V48H84Z" />
+                      <rect x="108" y="28" width="12" height="12" />
+                      <rect x="96" y="40" width="12" height="8" />
+                    </g>
+                    <g class="frog-hind-leg frog-hind-leg--left" fill="var(--pond-ink)">
+                      <path d="M32 56H48V76H40V84H32V88H20V84H12V76H8V68H16V60H24V56Z" />
+                      <rect x="8" y="76" width="12" height="12" />
+                      <rect x="24" y="84" width="12" height="8" />
+                    </g>
+                    <g class="frog-hind-leg frog-hind-leg--right" fill="var(--pond-ink)">
+                      <path d="M80 56H96V60H104V68H112V76H108V84H100V88H88V84H80V76H72Z" />
+                      <rect x="108" y="76" width="12" height="12" />
+                      <rect x="92" y="84" width="12" height="8" />
+                    </g>
+
+                    <!-- Remplissage pixel-art des pattes avec reflets -->
+                    <g class="frog-front-leg frog-front-leg--left" fill="var(--pond-turquoise)">
+                      <path d="M28 24H40V44H32V40H24V36H20V32H24V28H28Z" />
+                      <rect x="12" y="32" width="8" height="4" />
+                      <rect x="28" y="24" width="8" height="4" fill="#94d4cd" />
+                    </g>
+                    <g class="frog-front-leg frog-front-leg--right" fill="var(--pond-turquoise)">
+                      <path d="M88 24H100V28H104V32H108V36H104V40H96V44H88Z" />
+                      <rect x="108" y="32" width="8" height="4" />
+                      <rect x="92" y="24" width="8" height="4" fill="#94d4cd" />
+                    </g>
+                    <g class="frog-hind-leg frog-hind-leg--left" fill="#469998">
+                      <path d="M32 60H44V72H36V80H28V84H20V80H16V76H12V68H20V64H28Z" />
+                      <rect x="12" y="76" width="8" height="8" />
+                      <rect x="24" y="84" width="12" height="4" />
+                      <rect x="28" y="60" width="8" height="4" fill="#72bdb9" />
+                    </g>
+                    <g class="frog-hind-leg frog-hind-leg--right" fill="#469998">
+                      <path d="M84 60H96V64H104V68H112V76H108V80H104V84H96V80H88V72H80Z" />
+                      <rect x="108" y="76" width="8" height="8" />
+                      <rect x="92" y="84" width="12" height="4" />
+                      <rect x="92" y="60" width="8" height="4" fill="#72bdb9" />
+                    </g>
+
+                    <!-- Corps pixel-art avec dégradé en paliers -->
+                    <g fill="var(--pond-ink)">
+                      <path d="M44 16H84V20H92V28H100V40H96V60H92V68H84V72H76V76H52V72H44V68H36V64H32V44H36V32H40V24H44Z" />
+                    </g>
+                    <g fill="var(--pond-turquoise)">
+                      <path d="M48 20H80V24H88V32H92V40H88V56H84V64H76V68H52V64H44V60H36V44H40V32H44V24H48Z" />
+                    </g>
+                    <!-- Reflet supérieur pixelisé -->
+                    <path d="M56 20H72V24H80V28H48V24H56Z" fill="#94d4cd" />
+                    <!-- Ombre inférieure pixelisée -->
+                    <path d="M40 56H48V60H80V56H84V64H76V68H52V64H44V60H40Z" fill="#358889" />
+
+                    <!-- Yeux & taches dorsales -->
+                    <g fill="var(--pond-ink)">
+                      <rect x="48" y="24" width="8" height="8" />
+                      <rect x="76" y="24" width="8" height="8" />
+                    </g>
+                    <g fill="var(--pond-ivory)">
+                      <rect x="50" y="24" width="2" height="2" />
+                      <rect x="78" y="24" width="2" height="2" />
+                    </g>
+                    <path d="M64 40V60M60 52H56M68 56H72" fill="none" stroke="var(--pond-petrol)" stroke-width="3" />
+                    <g fill="#237274">
+                      <rect x="48" y="44" width="4" height="4" />
+                      <rect x="76" y="48" width="4" height="4" />
+                      <rect x="56" y="60" width="4" height="4" />
+                      <rect x="72" y="64" width="4" height="4" />
+                    </g>
+                  </svg>
+                </span>
+              </span>
             </button>
+
+            <!-- Sept nénuphars pixel-art avec dégradés en paliers de pixels -->
             <button class="lily-pad lily-pad--1" type="button" data-spot="1" data-x="26" data-y="68" aria-label="Nénuphar 1" aria-pressed="true">
               <span class="lily-leaf">
-                <svg viewBox="0 0 128 128" aria-hidden="true">
-                  <path d="M52 8H76V12H88V20H100V28H108V40H116V52H120V56H108V60H96V64H88V68H96V72H108V76H120V80H116V92H108V104H100V112H88V120H76V124H52V120H40V112H28V104H20V92H12V80H8V56H12V44H20V32H28V24H40V16H52Z" fill="var(--background)" />
-                  <path d="M56 16H72V20H84V28H96V36H104V48H112V52H100V56H92V64H88V68H92V72H100V76H112V80H108V92H100V100H88V108H76V116H52V112H40V104H32V96H24V84H16V60H20V44H28V36H40V28H52V16Z" fill="var(--accent)" />
-                  <path d="M64 60V28M60 64L40 40M68 64L92 40M60 68L36 88M68 68L92 88M64 76V104" fill="none" stroke="var(--line)" stroke-width="3" />
-                  <path d="M40 36H48V40H44V48H40ZM76 32H84V36H80V44H76ZM32 76H40V80H36V88H32ZM80 80H88V84H84V92H80Z" fill="var(--muted)" opacity="0.8" />
-                </svg>
+                <span class="lily-bounce">
+                  <svg viewBox="0 0 128 128" aria-hidden="true">
+                    <path d="M52 8H76V12H88V20H100V28H108V40H116V52H120V56H108V60H96V64H88V68H96V72H108V76H120V80H116V92H108V104H100V112H88V120H76V124H52V120H40V112H28V104H20V92H12V80H8V56H12V44H20V32H28V24H40V16H52Z" fill="var(--pond-ink)" />
+                    <path d="M56 16H72V20H84V28H96V36H104V48H112V52H100V56H92V64H88V68H92V72H100V76H112V80H108V92H100V100H88V108H76V116H52V112H40V104H32V96H24V84H16V60H20V44H28V36H40V28H52V16Z" fill="#4ea09e" />
+                    <!-- Bande pixel claire (haut-gauche) -->
+                    <path d="M56 16H72V24H56V28H44V36H32V44H24V60H16V44H28V36H40V28H52V16Z" fill="#94d4cd" />
+                    <!-- Bande pixel intermédiaire -->
+                    <path d="M56 24H76V32H88V40H68V48H48V56H32V68H24V44H32V36H44V28H56Z" fill="#6ab7b4" />
+                    <!-- Bande pixel sombre (bas-droite) -->
+                    <path d="M96 80H108V92H100V100H88V108H76V116H52V112H40V104H64V100H80V92H92V84H96Z" fill="#297c7e" />
+                    <path d="M64 60V28M60 64L40 40M68 64L92 40M60 68L36 88M68 68L92 88M64 76V104" fill="none" stroke="var(--pond-petrol)" stroke-width="3" />
+                    <path d="M40 36H48V40H44V48H40ZM76 32H84V36H80V44H76Z" fill="var(--pond-ivory)" opacity="0.48" />
+                    <path d="M32 76H40V80H36V88H32ZM80 80H88V84H84V92H80Z" fill="var(--pond-petrol)" opacity="0.38" />
+                  </svg>
+                </span>
               </span>
             </button>
+
             <button class="lily-pad lily-pad--2" type="button" data-spot="2" data-x="46" data-y="42" aria-label="Nénuphar 2" aria-pressed="false">
               <span class="lily-leaf">
-                <svg viewBox="0 0 128 128" aria-hidden="true">
-                  <path d="M52 8H76V12H88V20H100V28H108V40H116V52H120V56H108V60H96V64H88V68H96V72H108V76H120V80H116V92H108V104H100V112H88V120H76V124H52V120H40V112H28V104H20V92H12V80H8V56H12V44H20V32H28V24H40V16H52Z" fill="var(--background)" />
-                  <path d="M56 16H72V20H84V28H96V36H104V48H112V52H100V56H92V64H88V68H92V72H100V76H112V80H108V92H100V100H88V108H76V116H52V112H40V104H32V96H24V84H16V60H20V44H28V36H40V28H52V16Z" fill="var(--accent)" />
-                  <path d="M64 60V28M60 64L40 40M68 64L92 40M60 68L36 88M68 68L92 88M64 76V104" fill="none" stroke="var(--line)" stroke-width="3" />
-                  <path d="M40 36H48V40H44V48H40ZM76 32H84V36H80V44H76ZM32 76H40V80H36V88H32ZM80 80H88V84H84V92H80Z" fill="var(--muted)" opacity="0.8" />
-                  <g fill="var(--accent-mark)">
-                    <rect x="32" y="44" width="8" height="8" />
-                    <rect x="40" y="36" width="8" height="8" />
-                    <rect x="48" y="44" width="8" height="8" />
-                    <rect x="40" y="52" width="8" height="8" />
-                  </g>
-                  <rect x="40" y="44" width="8" height="8" fill="var(--foreground)" />
-                </svg>
+                <span class="lily-bounce">
+                  <svg viewBox="0 0 128 128" aria-hidden="true">
+                    <path d="M52 8H76V12H88V20H100V28H108V40H116V52H120V56H108V60H96V64H88V68H96V72H108V76H120V80H116V92H108V104H100V112H88V120H76V124H52V120H40V112H28V104H20V92H12V80H8V56H12V44H20V32H28V24H40V16H52Z" fill="var(--pond-ink)" />
+                    <path d="M56 16H72V20H84V28H96V36H104V48H112V52H100V56H92V64H88V68H92V72H100V76H112V80H108V92H100V100H88V108H76V116H52V112H40V104H32V96H24V84H16V60H20V44H28V36H40V28H52V16Z" fill="#54a6a4" />
+                    <!-- Reflet doré du coucher de soleil en pixels -->
+                    <path d="M56 16H72V24H56V28H44V36H32V44H24V60H16V44H28V36H40V28H52V16Z" fill="#dcdab0" />
+                    <path d="M56 24H76V32H88V40H68V48H48V56H32V68H24V44H32V36H44V28H56Z" fill="#78c2bd" />
+                    <path d="M96 80H108V92H100V100H88V108H76V116H52V112H40V104H64V100H80V92H92V84H96Z" fill="#2d8183" />
+                    <path d="M64 60V28M60 64L40 40M68 64L92 40M60 68L36 88M68 68L92 88M64 76V104" fill="none" stroke="var(--pond-petrol)" stroke-width="3" />
+                    <path d="M40 36H48V40H44V48H40ZM76 32H84V36H80V44H76Z" fill="var(--pond-ivory)" opacity="0.54" />
+                    <path d="M32 76H40V80H36V88H32ZM80 80H88V84H84V92H80Z" fill="var(--pond-petrol)" opacity="0.36" />
+                    <!-- Fleur de lotus pixel-art ombrée -->
+                    <rect x="42" y="54" width="12" height="8" fill="var(--pond-ink)" opacity="0.32" />
+                    <g fill="var(--pond-red)">
+                      <rect x="32" y="44" width="8" height="8" />
+                      <rect x="40" y="36" width="8" height="8" />
+                      <rect x="48" y="44" width="8" height="8" />
+                      <rect x="40" y="52" width="8" height="8" />
+                    </g>
+                    <g fill="var(--pond-sunset-warm)">
+                      <rect x="36" y="44" width="4" height="4" />
+                      <rect x="40" y="40" width="4" height="4" />
+                      <rect x="48" y="44" width="4" height="4" />
+                    </g>
+                    <rect x="40" y="44" width="8" height="8" fill="var(--pond-ivory)" />
+                  </svg>
+                </span>
               </span>
             </button>
+
             <button class="lily-pad lily-pad--3" type="button" data-spot="3" data-x="72" data-y="69" aria-label="Nénuphar 3" aria-pressed="false">
               <span class="lily-leaf">
-                <svg viewBox="0 0 128 128" aria-hidden="true">
-                  <path d="M52 8H76V12H88V20H100V28H108V40H116V52H120V56H108V60H96V64H88V68H96V72H108V76H120V80H116V92H108V104H100V112H88V120H76V124H52V120H40V112H28V104H20V92H12V80H8V56H12V44H20V32H28V24H40V16H52Z" fill="var(--background)" />
-                  <path d="M56 16H72V20H84V28H96V36H104V48H112V52H100V56H92V64H88V68H92V72H100V76H112V80H108V92H100V100H88V108H76V116H52V112H40V104H32V96H24V84H16V60H20V44H28V36H40V28H52V16Z" fill="var(--accent)" />
-                  <path d="M64 60V28M60 64L40 40M68 64L92 40M60 68L36 88M68 68L92 88M64 76V104" fill="none" stroke="var(--line)" stroke-width="3" />
-                  <path d="M40 36H48V40H44V48H40ZM76 32H84V36H80V44H76ZM32 76H40V80H36V88H32ZM80 80H88V84H84V92H80Z" fill="var(--muted)" opacity="0.8" />
-                </svg>
+                <span class="lily-bounce">
+                  <svg viewBox="0 0 128 128" aria-hidden="true">
+                    <path d="M52 8H76V12H88V20H100V28H108V40H116V52H120V56H108V60H96V64H88V68H96V72H108V76H120V80H116V92H108V104H100V112H88V120H76V124H52V120H40V112H28V104H20V92H12V80H8V56H12V44H20V32H28V24H40V16H52Z" fill="var(--pond-ink)" />
+                    <path d="M56 16H72V20H84V28H96V36H104V48H112V52H100V56H92V64H88V68H92V72H100V76H112V80H108V92H100V100H88V108H76V116H52V112H40V104H32V96H24V84H16V60H20V44H28V36H40V28H52V16Z" fill="#439594" />
+                    <path d="M56 16H72V24H56V28H44V36H32V44H24V60H16V44H28V36H40V28H52V16Z" fill="#82c6bf" />
+                    <path d="M56 24H76V32H88V40H68V48H48V56H32V68H24V44H32V36H44V28H56Z" fill="#5daead" />
+                    <path d="M96 80H108V92H100V100H88V108H76V116H52V112H40V104H64V100H80V92H92V84H96Z" fill="#227173" />
+                    <path d="M64 60V28M60 64L40 40M68 64L92 40M60 68L36 88M68 68L92 88M64 76V104" fill="none" stroke="var(--pond-petrol)" stroke-width="3" />
+                    <path d="M40 36H48V40H44V48H40ZM76 32H84V36H80V44H76Z" fill="var(--pond-ivory)" opacity="0.42" />
+                    <path d="M32 76H40V80H36V88H32ZM80 80H88V84H84V92H80Z" fill="var(--pond-petrol)" opacity="0.42" />
+                  </svg>
+                </span>
               </span>
             </button>
+
             <button class="lily-pad lily-pad--4" type="button" data-spot="4" data-x="69" data-y="23" aria-label="Nénuphar 4" aria-pressed="false">
               <span class="lily-leaf">
-                <svg viewBox="0 0 128 128" aria-hidden="true">
-                  <path d="M52 8H76V12H88V20H100V28H108V40H116V52H120V56H108V60H96V64H88V68H96V72H108V76H120V80H116V92H108V104H100V112H88V120H76V124H52V120H40V112H28V104H20V92H12V80H8V56H12V44H20V32H28V24H40V16H52Z" fill="var(--background)" />
-                  <path d="M56 16H72V20H84V28H96V36H104V48H112V52H100V56H92V64H88V68H92V72H100V76H112V80H108V92H100V100H88V108H76V116H52V112H40V104H32V96H24V84H16V60H20V44H28V36H40V28H52V16Z" fill="var(--accent)" />
-                  <path d="M64 60V28M60 64L40 40M68 64L92 40M60 68L36 88M68 68L92 88M64 76V104" fill="none" stroke="var(--line)" stroke-width="3" />
-                  <path d="M40 36H48V40H44V48H40ZM76 32H84V36H80V44H76ZM32 76H40V80H36V88H32ZM80 80H88V84H84V92H80Z" fill="var(--muted)" opacity="0.8" />
-                </svg>
+                <span class="lily-bounce">
+                  <svg viewBox="0 0 128 128" aria-hidden="true">
+                    <path d="M52 8H76V12H88V20H100V28H108V40H116V52H120V56H108V60H96V64H88V68H96V72H108V76H120V80H116V92H108V104H100V112H88V120H76V124H52V120H40V112H28V104H20V92H12V80H8V56H12V44H20V32H28V24H40V16H52Z" fill="var(--pond-ink)" />
+                    <path d="M56 16H72V20H84V28H96V36H104V48H112V52H100V56H92V64H88V68H92V72H100V76H112V80H108V92H100V100H88V108H76V116H52V112H40V104H32V96H24V84H16V60H20V44H28V36H40V28H52V16Z" fill="#4ea09e" />
+                    <path d="M56 16H72V24H56V28H44V36H32V44H24V60H16V44H28V36H40V28H52V16Z" fill="#94d4cd" />
+                    <path d="M56 24H76V32H88V40H68V48H48V56H32V68H24V44H32V36H44V28H56Z" fill="#6ab7b4" />
+                    <path d="M96 80H108V92H100V100H88V108H76V116H52V112H40V104H64V100H80V92H92V84H96Z" fill="#297c7e" />
+                    <path d="M64 60V28M60 64L40 40M68 64L92 40M60 68L36 88M68 68L92 88M64 76V104" fill="none" stroke="var(--pond-petrol)" stroke-width="3" />
+                    <path d="M40 36H48V40H44V48H40ZM76 32H84V36H80V44H76Z" fill="var(--pond-ivory)" opacity="0.48" />
+                    <path d="M32 76H40V80H36V88H32ZM80 80H88V84H84V92H80Z" fill="var(--pond-petrol)" opacity="0.38" />
+                  </svg>
+                </span>
               </span>
             </button>
+
             <button class="lily-pad lily-pad--5" type="button" data-spot="5" data-x="75" data-y="48" aria-label="Nénuphar 5" aria-pressed="false">
               <span class="lily-leaf">
-                <svg viewBox="0 0 128 128" aria-hidden="true">
-                  <path d="M52 8H76V12H88V20H100V28H108V40H116V52H120V56H108V60H96V64H88V68H96V72H108V76H120V80H116V92H108V104H100V112H88V120H76V124H52V120H40V112H28V104H20V92H12V80H8V56H12V44H20V32H28V24H40V16H52Z" fill="var(--background)" />
-                  <path d="M56 16H72V20H84V28H96V36H104V48H112V52H100V56H92V64H88V68H92V72H100V76H112V80H108V92H100V100H88V108H76V116H52V112H40V104H32V96H24V84H16V60H20V44H28V36H40V28H52V16Z" fill="var(--accent)" />
-                  <path d="M64 60V28M60 64L40 40M68 64L92 40M60 68L36 88M68 68L92 88M64 76V104" fill="none" stroke="var(--line)" stroke-width="3" />
-                  <path d="M40 36H48V40H44V48H40ZM76 32H84V36H80V44H76ZM32 76H40V80H36V88H32ZM80 80H88V84H84V92H80Z" fill="var(--muted)" opacity="0.8" />
-                  <g fill="var(--accent-mark)">
-                    <rect x="64" y="36" width="8" height="8" />
-                    <rect x="72" y="28" width="8" height="8" />
-                    <rect x="80" y="36" width="8" height="8" />
-                    <rect x="72" y="44" width="8" height="8" />
-                  </g>
-                  <rect x="72" y="36" width="8" height="8" fill="var(--foreground)" />
-                </svg>
+                <span class="lily-bounce">
+                  <svg viewBox="0 0 128 128" aria-hidden="true">
+                    <path d="M52 8H76V12H88V20H100V28H108V40H116V52H120V56H108V60H96V64H88V68H96V72H108V76H120V80H116V92H108V104H100V112H88V120H76V124H52V120H40V112H28V104H20V92H12V80H8V56H12V44H20V32H28V24H40V16H52Z" fill="var(--pond-ink)" />
+                    <path d="M56 16H72V20H84V28H96V36H104V48H112V52H100V56H92V64H88V68H92V72H100V76H112V80H108V92H100V100H88V108H76V116H52V112H40V104H32V96H24V84H16V60H20V44H28V36H40V28H52V16Z" fill="#4ea09e" />
+                    <path d="M56 16H72V24H56V28H44V36H32V44H24V60H16V44H28V36H40V28H52V16Z" fill="#94d4cd" />
+                    <path d="M56 24H76V32H88V40H68V48H48V56H32V68H24V44H32V36H44V28H56Z" fill="#6ab7b4" />
+                    <path d="M96 80H108V92H100V100H88V108H76V116H52V112H40V104H64V100H80V92H92V84H96Z" fill="#297c7e" />
+                    <path d="M64 60V28M60 64L40 40M68 64L92 40M60 68L36 88M68 68L92 88M64 76V104" fill="none" stroke="var(--pond-petrol)" stroke-width="3" />
+                    <path d="M40 36H48V40H44V48H40ZM76 32H84V36H80V44H76Z" fill="var(--pond-ivory)" opacity="0.48" />
+                    <path d="M32 76H40V80H36V88H32ZM80 80H88V84H84V92H80Z" fill="var(--pond-petrol)" opacity="0.38" />
+                    <!-- Fleur de lotus pixel-art ombrée -->
+                    <rect x="74" y="46" width="12" height="8" fill="var(--pond-ink)" opacity="0.32" />
+                    <g fill="var(--pond-red)">
+                      <rect x="64" y="36" width="8" height="8" />
+                      <rect x="72" y="28" width="8" height="8" />
+                      <rect x="80" y="36" width="8" height="8" />
+                      <rect x="72" y="44" width="8" height="8" />
+                    </g>
+                    <g fill="var(--pond-sunset-warm)">
+                      <rect x="68" y="36" width="4" height="4" />
+                      <rect x="72" y="32" width="4" height="4" />
+                      <rect x="80" y="36" width="4" height="4" />
+                    </g>
+                    <rect x="72" y="36" width="8" height="8" fill="var(--pond-ivory)" />
+                  </svg>
+                </span>
               </span>
             </button>
+
             <button class="lily-pad lily-pad--6" type="button" data-spot="6" data-x="28" data-y="25" aria-label="Nénuphar 6" aria-pressed="false">
               <span class="lily-leaf">
-                <svg viewBox="0 0 128 128" aria-hidden="true">
-                  <path d="M52 8H76V12H88V20H100V28H108V40H116V52H120V56H108V60H96V64H88V68H96V72H108V76H120V80H116V92H108V104H100V112H88V120H76V124H52V120H40V112H28V104H20V92H12V80H8V56H12V44H20V32H28V24H40V16H52Z" fill="var(--background)" />
-                  <path d="M56 16H72V20H84V28H96V36H104V48H112V52H100V56H92V64H88V68H92V72H100V76H112V80H108V92H100V100H88V108H76V116H52V112H40V104H32V96H24V84H16V60H20V44H28V36H40V28H52V16Z" fill="var(--accent)" />
-                  <path d="M64 60V28M60 64L40 40M68 64L92 40M60 68L36 88M68 68L92 88M64 76V104" fill="none" stroke="var(--line)" stroke-width="3" />
-                  <path d="M40 36H48V40H44V48H40ZM76 32H84V36H80V44H76ZM32 76H40V80H36V88H32ZM80 80H88V84H84V92H80Z" fill="var(--muted)" opacity="0.8" />
-                </svg>
+                <span class="lily-bounce">
+                  <svg viewBox="0 0 128 128" aria-hidden="true">
+                    <path d="M52 8H76V12H88V20H100V28H108V40H116V52H120V56H108V60H96V64H88V68H96V72H108V76H120V80H116V92H108V104H100V112H88V120H76V124H52V120H40V112H28V104H20V92H12V80H8V56H12V44H20V32H28V24H40V16H52Z" fill="var(--pond-ink)" />
+                    <path d="M56 16H72V20H84V28H96V36H104V48H112V52H100V56H92V64H88V68H92V72H100V76H112V80H108V92H100V100H88V108H76V116H52V112H40V104H32V96H24V84H16V60H20V44H28V36H40V28H52V16Z" fill="#54a6a4" />
+                    <!-- Reflet doré du coucher de soleil en pixels -->
+                    <path d="M56 16H72V24H56V28H44V36H32V44H24V60H16V44H28V36H40V28H52V16Z" fill="#dcdab0" />
+                    <path d="M56 24H76V32H88V40H68V48H48V56H32V68H24V44H32V36H44V28H56Z" fill="#78c2bd" />
+                    <path d="M96 80H108V92H100V100H88V108H76V116H52V112H40V104H64V100H80V92H92V84H96Z" fill="#2d8183" />
+                    <path d="M64 60V28M60 64L40 40M68 64L92 40M60 68L36 88M68 68L92 88M64 76V104" fill="none" stroke="var(--pond-petrol)" stroke-width="3" />
+                    <path d="M40 36H48V40H44V48H40ZM76 32H84V36H80V44H76Z" fill="var(--pond-ivory)" opacity="0.56" />
+                    <path d="M32 76H40V80H36V88H32ZM80 80H88V84H84V92H80Z" fill="var(--pond-petrol)" opacity="0.36" />
+                  </svg>
+                </span>
               </span>
             </button>
+
             <button class="lily-pad lily-pad--7" type="button" data-spot="7" data-x="51" data-y="75" aria-label="Nénuphar 7" aria-pressed="false">
               <span class="lily-leaf">
-                <svg viewBox="0 0 128 128" aria-hidden="true">
-                  <path d="M52 8H76V12H88V20H100V28H108V40H116V52H120V56H108V60H96V64H88V68H96V72H108V76H120V80H116V92H108V104H100V112H88V120H76V124H52V120H40V112H28V104H20V92H12V80H8V56H12V44H20V32H28V24H40V16H52Z" fill="var(--background)" />
-                  <path d="M56 16H72V20H84V28H96V36H104V48H112V52H100V56H92V64H88V68H92V72H100V76H112V80H108V92H100V100H88V108H76V116H52V112H40V104H32V96H24V84H16V60H20V44H28V36H40V28H52V16Z" fill="var(--accent)" />
-                  <path d="M64 60V28M60 64L40 40M68 64L92 40M60 68L36 88M68 68L92 88M64 76V104" fill="none" stroke="var(--line)" stroke-width="3" />
-                  <path d="M40 36H48V40H44V48H40ZM76 32H84V36H80V44H76ZM32 76H40V80H36V88H32ZM80 80H88V84H84V92H80Z" fill="var(--muted)" opacity="0.8" />
-                </svg>
+                <span class="lily-bounce">
+                  <svg viewBox="0 0 128 128" aria-hidden="true">
+                    <path d="M52 8H76V12H88V20H100V28H108V40H116V52H120V56H108V60H96V64H88V68H96V72H108V76H120V80H116V92H108V104H100V112H88V120H76V124H52V120H40V112H28V104H20V92H12V80H8V56H12V44H20V32H28V24H40V16H52Z" fill="var(--pond-ink)" />
+                    <path d="M56 16H72V20H84V28H96V36H104V48H112V52H100V56H92V64H88V68H92V72H100V76H112V80H108V92H100V100H88V108H76V116H52V112H40V104H32V96H24V84H16V60H20V44H28V36H40V28H52V16Z" fill="#439594" />
+                    <path d="M56 16H72V24H56V28H44V36H32V44H24V60H16V44H28V36H40V28H52V16Z" fill="#82c6bf" />
+                    <path d="M56 24H76V32H88V40H68V48H48V56H32V68H24V44H32V36H44V28H56Z" fill="#5daead" />
+                    <path d="M96 80H108V92H100V100H88V108H76V116H52V112H40V104H64V100H80V92H92V84H96Z" fill="#227173" />
+                    <path d="M64 60V28M60 64L40 40M68 64L92 40M60 68L36 88M68 68L92 88M64 76V104" fill="none" stroke="var(--pond-petrol)" stroke-width="3" />
+                    <path d="M40 36H48V40H44V48H40ZM76 32H84V36H80V44H76Z" fill="var(--pond-ivory)" opacity="0.42" />
+                    <path d="M32 76H40V80H36V88H32ZM80 80H88V84H84V92H80Z" fill="var(--pond-petrol)" opacity="0.42" />
+                  </svg>
+                </span>
               </span>
             </button>
           </div>

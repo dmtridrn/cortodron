@@ -6,7 +6,7 @@
   --line: #315859;
   --hover: #183b3d;
   --accent: #5aaba9;
-  --accent-mark: #c92f1c;
+  --accent-mark: #e45240;
   --background-glow: rgb(90 171 169 / 9%);
   --card-radius: 18px;
   --chip-radius: 999px;
@@ -202,8 +202,12 @@ h1 {
 .pond {
   width: 100%;
   align-self: center;
+  --pond-ink: #0d2c2e;
   --pond-petrol: #146466;
   --pond-red: #c92f1c;
+  --pond-sunset: #e45240;
+  --pond-sunset-warm: #eb7a3a;
+  --pond-sunset-gold: #f2a85c;
   --pond-turquoise: #5aaba9;
   --pond-ivory: #e2e2c4;
 }
@@ -226,24 +230,61 @@ h1 {
   pointer-events: none;
 }
 
-.pond-art .water-glint {
+.pond-art .water-caustics {
   transform-box: fill-box;
   transform-origin: center;
-  animation: water-glint 13s ease-in-out infinite alternate;
 }
 
-.pond-art .water-glint--second {
-  animation-delay: -6s;
-  animation-duration: 17s;
+.pond-art .water-caustics--one {
+  animation: caustic-drift-one 14s ease-in-out infinite alternate;
 }
 
-.pond-art .water-current path {
-  animation: current-flow 16s linear infinite;
+.pond-art .water-caustics--two {
+  animation: caustic-drift-two 18s ease-in-out infinite alternate;
 }
 
-.pond-art .water-current path:nth-child(2n) {
-  animation-delay: -8s;
-  animation-duration: 21s;
+.pond-art .sunset-band {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.pond-art .sunset-band--odd {
+  animation: sunset-shimmer-a 6.5s ease-in-out infinite alternate;
+}
+
+.pond-art .sunset-band--even {
+  animation: sunset-shimmer-b 8s ease-in-out infinite alternate;
+}
+
+.pond-art .sunset-glint-lines {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sunset-glint-pulse 5.2s ease-in-out infinite alternate;
+}
+
+.pond-art .water-wave-train {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.pond-art .water-wave-train--1 {
+  animation: water-swell-1 7.5s ease-in-out infinite alternate;
+}
+
+.pond-art .water-wave-train--2 {
+  animation: water-swell-2 9.5s ease-in-out infinite alternate;
+}
+
+.pond-art .water-surface-overlay {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: water-swell-1 8.5s ease-in-out infinite alternate-reverse;
+}
+
+.pond-art .pond-shore-lap {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: shore-lap 5.4s ease-in-out infinite alternate;
 }
 
 .koi-tail {
@@ -290,7 +331,35 @@ h1 {
   background: transparent;
   cursor: pointer;
   transform: translate(-50%, -50%);
-  transition: left 680ms cubic-bezier(0.42, 0, 0.58, 1), top 680ms cubic-bezier(0.4, 0, 0.6, 1);
+  transition: left 680ms cubic-bezier(0.36, 0, 0.48, 1), top 680ms cubic-bezier(0.36, 0, 0.48, 1);
+}
+
+.frog-rotator {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform: rotate(var(--frog-angle, 24deg));
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.frog-shadow {
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  bottom: 10%;
+  height: 20%;
+  border-radius: 50%;
+  background: rgb(10 42 44 / 42%);
+  pointer-events: none;
+}
+
+.frog-hopper {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: center;
 }
 
 .pond-frog svg,
@@ -302,8 +371,12 @@ h1 {
   shape-rendering: geometricPrecision;
 }
 
-.pond-frog.is-jumping {
-  animation: frog-hop 680ms cubic-bezier(0.22, 0.75, 0.35, 1);
+.pond-frog.is-jumping .frog-hopper {
+  animation: frog-hop 680ms cubic-bezier(0.22, 0.78, 0.36, 1);
+}
+
+.pond-frog.is-jumping .frog-shadow {
+  animation: frog-shadow-hop 680ms cubic-bezier(0.22, 0.78, 0.36, 1);
 }
 
 .frog-front-leg,
@@ -331,7 +404,7 @@ h1 {
 .lily-pad {
   position: absolute;
   z-index: 2;
-  width: var(--pad-size, 30%);
+  width: var(--pad-size, 15%);
   aspect-ratio: 1;
   padding: 0;
   border: 0;
@@ -350,6 +423,10 @@ h1 {
   transform-box: fill-box;
   transform-origin: center;
   scale: 0.25;
+}
+
+.pond-ripple .ripple-wave:nth-child(2) {
+  stroke: var(--pond-sunset-warm);
 }
 
 .pond-ripple.is-rippling .ripple-wave {
@@ -384,8 +461,16 @@ h1 {
   height: 100%;
   scale: var(--leaf-size, 1);
   rotate: var(--leaf-rotation, 0deg);
+  filter: drop-shadow(0 4px 6px rgb(10 42 44 / 42%));
   animation: lily-drift 7s ease-in-out infinite;
   transition: filter 180ms ease;
+}
+
+.lily-bounce {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: center;
 }
 
 .lily-pad--1 .lily-leaf {
@@ -422,14 +507,14 @@ h1 {
 
 .lily-pad:hover .lily-leaf,
 .lily-pad[aria-pressed="true"] .lily-leaf {
-  filter: drop-shadow(0 3px 8px rgb(90 171 169 / 28%));
+  filter: drop-shadow(0 4px 6px rgb(10 42 44 / 42%)) drop-shadow(0 3px 9px rgb(235 122 58 / 36%));
 }
 
-.lily-pad.is-landing .lily-leaf {
+.lily-pad.is-landing .lily-bounce {
   animation: lily-land 560ms 680ms cubic-bezier(0.2, 0.8, 0.25, 1) both;
 }
 
-.lily-pad.is-releasing .lily-leaf {
+.lily-pad.is-releasing .lily-bounce {
   animation: lily-release 460ms ease-out both;
 }
 
@@ -491,23 +576,36 @@ h1 {
 
 @keyframes frog-hop {
   0% {
-    translate: 0 0;
-    scale: 1;
+    transform: translate3d(0, 0, 0) scale(1);
   }
 
-  34% {
-    translate: 0 -30px;
-    scale: 1.08;
+  38% {
+    transform: translate3d(0, calc(var(--jump-height, 38px) * -1), 0) scale(1.16);
   }
 
-  66% {
-    translate: 0 -22px;
-    scale: 1.03;
+  68% {
+    transform: translate3d(0, calc(var(--jump-height, 38px) * -0.7), 0) scale(1.08);
+  }
+
+  88% {
+    transform: translate3d(0, 2px, 0) scale(0.95, 1.04);
   }
 
   100% {
-    translate: 0 0;
-    scale: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes frog-shadow-hop {
+  0%,
+  100% {
+    opacity: 0.42;
+    transform: scale(1);
+  }
+
+  42% {
+    opacity: 0.16;
+    transform: scale(0.58);
   }
 }
 
@@ -613,7 +711,7 @@ h1 {
 
 @keyframes water-ring {
   0% {
-    opacity: 0.48;
+    opacity: 0.56;
     scale: 0.25;
   }
 
@@ -623,36 +721,110 @@ h1 {
   }
 }
 
-@keyframes water-glint {
-  from {
-    opacity: 0.44;
-    translate: -5px 3px;
+@keyframes caustic-drift-one {
+  0% {
+    transform: translate3d(-18px, -10px, 0) scaleX(0.97);
   }
 
-  to {
-    opacity: 0.8;
-    translate: 7px -4px;
+  100% {
+    transform: translate3d(22px, 12px, 0) scaleX(1.04);
   }
 }
 
-@keyframes current-flow {
-  to {
-    stroke-dashoffset: -120px;
+@keyframes caustic-drift-two {
+  0% {
+    transform: translate3d(20px, -12px, 0) scaleY(1.03);
+  }
+
+  100% {
+    transform: translate3d(-22px, 10px, 0) scaleY(0.97);
+  }
+}
+
+@keyframes sunset-shimmer-a {
+  0% {
+    opacity: 0.84;
+    transform: translate3d(-16px, -3px, 0) scaleX(0.96);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translate3d(18px, 4px, 0) scaleX(1.05);
+  }
+}
+
+@keyframes sunset-shimmer-b {
+  0% {
+    opacity: 1;
+    transform: translate3d(16px, 3px, 0) scaleX(1.04);
+  }
+
+  100% {
+    opacity: 0.8;
+    transform: translate3d(-18px, -4px, 0) scaleX(0.95);
+  }
+}
+
+@keyframes sunset-glint-pulse {
+  0% {
+    opacity: 0.72;
+    transform: translate3d(-10px, 2px, 0) scaleX(0.97);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translate3d(12px, -2px, 0) scaleX(1.04);
+  }
+}
+
+@keyframes water-swell-1 {
+  0% {
+    opacity: 0.65;
+    transform: translate3d(-14px, 4px, 0) scaleX(0.98);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translate3d(16px, -5px, 0) scaleX(1.03);
+  }
+}
+
+@keyframes water-swell-2 {
+  0% {
+    opacity: 0.95;
+    transform: translate3d(14px, -4px, 0) scaleX(1.03);
+  }
+
+  100% {
+    opacity: 0.6;
+    transform: translate3d(-15px, 5px, 0) scaleX(0.97);
+  }
+}
+
+@keyframes shore-lap {
+  0% {
+    opacity: 0.14;
+    transform: scale(0.988);
+  }
+
+  100% {
+    opacity: 0.32;
+    transform: scale(1.003);
   }
 }
 
 @keyframes lily-drift {
   0%,
   100% {
-    transform: translate(0, 0) rotate(0deg);
+    transform: translate3d(0, 0, 0) rotate(0deg);
   }
 
   35% {
-    transform: translate(3px, -2px) rotate(1.2deg);
+    transform: translate3d(3px, -2px, 0) rotate(1.2deg);
   }
 
   72% {
-    transform: translate(-2px, 3px) rotate(-0.8deg);
+    transform: translate3d(-2px, 3px, 0) rotate(-0.8deg);
   }
 }
 
@@ -668,11 +840,11 @@ h1 {
 
 @keyframes koi-body-wave {
   from {
-    transform: translate(0, 0) rotate(-1.3deg) scaleX(.97);
+    transform: translate3d(0, 0, 0) rotate(-1.3deg) scaleX(.97);
   }
 
   to {
-    transform: translate(1px, 1px) rotate(1.3deg) scaleX(1.02);
+    transform: translate3d(1px, 1px, 0) rotate(1.3deg) scaleX(1.02);
   }
 }
 
@@ -768,6 +940,7 @@ h1 {
 .project-featured h2 {
   grid-column: 1;
   grid-row: 2;
+  color: var(--accent-mark);
 }
 
 .project-featured .project-description {
@@ -847,10 +1020,6 @@ h1 {
   color: inherit;
   text-decoration: none;
   transition: color 160ms ease;
-}
-
-.project:first-child h2 {
-  color: var(--accent-mark);
 }
 
 .project-description {
@@ -1229,16 +1398,21 @@ h1 {
   }
 
   .pond-ripple .ripple-wave,
-  .lily-pad.is-landing .lily-leaf,
-  .lily-pad.is-releasing .lily-leaf,
-  .pond-frog.is-jumping,
+  .lily-pad.is-landing .lily-bounce,
+  .lily-pad.is-releasing .lily-bounce,
+  .pond-frog.is-jumping .frog-hopper,
+  .pond-frog.is-jumping .frog-shadow,
   .pond-frog.is-jumping .frog-front-leg,
   .pond-frog.is-jumping .frog-hind-leg {
     animation: none !important;
   }
 
-  .pond-art .water-glint,
-  .pond-art .water-current path,
+  .pond-art .water-caustics,
+  .pond-art .sunset-band,
+  .pond-art .sunset-glint-lines,
+  .pond-art .water-wave-train,
+  .pond-art .water-surface-overlay,
+  .pond-art .pond-shore-lap,
   .koi-tail,
   .koi-body,
   .koi-fin,
@@ -1246,5 +1420,4 @@ h1 {
   .lily-leaf {
     animation: none !important;
   }
-
 }

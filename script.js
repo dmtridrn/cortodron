@@ -1,163 +1,204 @@
-const themeToggle = document.querySelector("#theme-toggle");
-const themeColor = document.querySelector('meta[name="theme-color"]');
-const legalDialog = document.querySelector("#legal-dialog");
-const legalOpen = document.querySelector("#legal-open");
-const legalClose = document.querySelector("#legal-close");
-const pond = document.querySelector("#pond");
-const pondFrog = document.querySelector("#pond-frog");
-const lilyPads = [...pond.querySelectorAll(".lily-pad")];
-const pondArt = pond.querySelector(".pond-art");
-const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
-const rippleTimers = new Map();
+(() => {
+  const root = document.documentElement;
+  const themeToggle = document.getElementById("theme-toggle");
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
 
-legalOpen.addEventListener("click", () => {
-  legalDialog.showModal();
-});
-
-legalClose.addEventListener("click", () => {
-  legalDialog.close();
-});
-
-legalDialog.addEventListener("keydown", (event) => {
-  if (event.key === "Escape") {
-    event.preventDefault();
-    legalDialog.close();
-  }
-});
-
-legalDialog.addEventListener("click", (event) => {
-  if (event.target !== legalDialog) {
-    return;
-  }
-
-  const bounds = legalDialog.getBoundingClientRect();
-  const clickedOutside = event.clientX < bounds.left
-    || event.clientX > bounds.right
-    || event.clientY < bounds.top
-    || event.clientY > bounds.bottom;
-
-  if (clickedOutside) {
-    legalDialog.close();
-  }
-});
-
-const updateKoiMotion = () => {
-  if (motionPreference.matches) {
-    pondArt.pauseAnimations();
-  } else {
-    pondArt.unpauseAnimations();
-  }
-};
-
-updateKoiMotion();
-motionPreference.addEventListener("change", updateKoiMotion);
-
-const restartAnimation = (element, className) => {
-  element.classList.remove(className);
-  void element.offsetWidth;
-  element.classList.add(className);
-};
-
-const triggerRipples = (pad, isArrival = false) => {
-  const ripple = pondArt.querySelector(`[data-ripple-spot="${pad.dataset.spot}"]`);
-  if (!ripple) {
-    throw new Error(`Missing water ripple for lily pad ${pad.dataset.spot}`);
-  }
-
-  const previousTimer = rippleTimers.get(ripple);
-  if (previousTimer) {
-    window.clearTimeout(previousTimer);
-  }
-
-  ripple.classList.remove("is-rippling", "is-arrival");
-  void ripple.getBoundingClientRect();
-  ripple.classList.add("is-rippling");
-  if (isArrival) {
-    ripple.classList.add("is-arrival");
-  }
-
-  const timer = window.setTimeout(() => {
-    ripple.classList.remove("is-rippling", "is-arrival");
-    rippleTimers.delete(ripple);
-  }, isArrival ? 2800 : 2000);
-  rippleTimers.set(ripple, timer);
-};
-
-const moveFrog = (targetPad) => {
-  const previousPad = lilyPads.find((pad) => pad.getAttribute("aria-pressed") === "true");
-  lilyPads.forEach((pad) => pad.classList.remove("is-landing", "is-releasing"));
-
-  if (previousPad && previousPad !== targetPad) {
-    previousPad.classList.add("is-releasing");
-    triggerRipples(previousPad);
-    triggerRipples(targetPad, true);
-  } else {
-    triggerRipples(targetPad);
-  }
-
-  pond.dataset.spot = targetPad.dataset.spot;
-  pondFrog.style.left = `${targetPad.dataset.x}%`;
-  pondFrog.style.top = `${targetPad.dataset.y}%`;
-  lilyPads.forEach((pad) => {
-    pad.setAttribute("aria-pressed", String(pad === targetPad));
-  });
-  pondFrog.setAttribute(
-    "aria-label",
-    `Grenouille sur nénuphar ${targetPad.dataset.spot}, cliquer pour sauter vers un nénuphar au hasard`
-  );
-  restartAnimation(targetPad, "is-landing");
-  restartAnimation(pondFrog, "is-jumping");
-};
-
-lilyPads.forEach((pad) => {
-  pad.addEventListener("animationend", (event) => {
-    if (event.animationName === "lily-land" || event.animationName === "lily-release") {
-      pad.classList.remove("is-landing", "is-releasing");
+  const applyTheme = (theme) => {
+    const isLight = theme === "light";
+    if (isLight) {
+      root.dataset.theme = "light";
+    } else {
+      delete root.dataset.theme;
     }
-  });
 
-  pad.addEventListener("click", () => {
-    moveFrog(pad);
-  });
-});
+    if (themeToggle) {
+      themeToggle.textContent = isLight ? "Sombre" : "Clair";
+      themeToggle.setAttribute(
+        "aria-label",
+        isLight ? "Passer en mode sombre" : "Passer en mode clair"
+      );
+    }
 
-pondFrog.addEventListener("animationend", (event) => {
-  if (event.animationName === "frog-hop") {
-    pondFrog.classList.remove("is-jumping");
+    if (themeMeta) {
+      themeMeta.setAttribute("content", isLight ? "#e2e2c4" : "#102f31");
+    }
+  };
+
+  try {
+    const savedTheme = localStorage.getItem("theme");
+    if (savedTheme === "light" || savedTheme === "dark") {
+      applyTheme(savedTheme);
+    }
+  } catch {
+    // Stockage local indisponible
   }
-});
 
-pondFrog.addEventListener("click", () => {
-  const currentPad = lilyPads.find((pad) => pad.getAttribute("aria-pressed") === "true");
-  const availablePads = lilyPads.filter((pad) => pad !== currentPad);
-  const randomPad = availablePads[Math.floor(Math.random() * availablePads.length)];
-  moveFrog(randomPad);
-});
+  if (themeToggle) {
+    themeToggle.addEventListener("click", () => {
+      const nextTheme = root.dataset.theme === "light" ? "dark" : "light";
+      applyTheme(nextTheme);
+      try {
+        localStorage.setItem("theme", nextTheme);
+      } catch {
+        // Stockage local indisponible
+      }
+    });
+  }
 
-const revealItems = document.querySelectorAll(".project, .skill-card");
-if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-  const revealObserver = new IntersectionObserver((entries, observer) => {
-    entries.forEach((entry) => {
-      if (!entry.isIntersecting) {
-        return;
+  // Gestion de la modale des mentions légales
+  const legalDialog = document.getElementById("legal-dialog");
+  const legalOpen = document.getElementById("legal-open");
+  const legalClose = document.getElementById("legal-close");
+
+  if (legalDialog && legalOpen && legalClose) {
+    legalOpen.addEventListener("click", () => {
+      if (typeof legalDialog.showModal === "function") {
+        legalDialog.showModal();
+      } else {
+        legalDialog.setAttribute("open", "");
+      }
+    });
+
+    legalClose.addEventListener("click", () => {
+      legalDialog.close();
+    });
+
+    legalDialog.addEventListener("click", (event) => {
+      if (event.target === legalDialog) {
+        legalDialog.close();
+      }
+    });
+  }
+
+  // Apparition progressive au défilement
+  const revealTargets = document.querySelectorAll(".project, .skill-card");
+  revealTargets.forEach((el) => el.classList.add("reveal"));
+
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12 }
+    );
+    revealTargets.forEach((el) => observer.observe(el));
+  } else {
+    revealTargets.forEach((el) => el.classList.add("is-visible"));
+  }
+
+  // Respect de prefers-reduced-motion pour les animations SMIL des carpes koï
+  const pondArt = document.querySelector(".pond-art");
+  const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  const syncSvgMotion = (prefersReduced) => {
+    if (!pondArt) return;
+    if (prefersReduced && typeof pondArt.pauseAnimations === "function") {
+      pondArt.pauseAnimations();
+    } else if (!prefersReduced && typeof pondArt.unpauseAnimations === "function") {
+      pondArt.unpauseAnimations();
+    }
+  };
+
+  syncSvgMotion(reducedMotionQuery.matches);
+  reducedMotionQuery.addEventListener("change", (event) => {
+    syncSvgMotion(event.matches);
+  });
+
+  // Interaction de la grenouille et des nénuphars
+  const pond = document.getElementById("pond");
+  const frog = document.getElementById("pond-frog");
+  const frogRotator = document.getElementById("frog-rotator");
+  const pads = Array.from(document.querySelectorAll(".lily-pad"));
+  const ripples = new Map(
+    Array.from(document.querySelectorAll(".pond-ripple")).map((el) => [
+      el.dataset.rippleSpot,
+      el,
+    ])
+  );
+
+  if (pond && frog && pads.length > 0) {
+    const padBySpot = new Map(pads.map((pad) => [pad.dataset.spot, pad]));
+    let currentSpot = pond.dataset.spot || "1";
+    let currentAngle = 24;
+
+    const restartClass = (element, ...classNames) => {
+      if (!element) return;
+      element.classList.remove(...classNames);
+      void element.offsetWidth;
+      element.classList.add(...classNames);
+    };
+
+    const triggerRipple = (spot, isArrival = false) => {
+      const ripple = ripples.get(spot);
+      if (!ripple) return;
+      ripple.classList.remove("is-rippling", "is-arrival");
+      void ripple.offsetWidth;
+      ripple.classList.add("is-rippling");
+      if (isArrival) {
+        ripple.classList.add("is-arrival");
+      }
+    };
+
+    const jumpToSpot = (targetSpot) => {
+      const targetPad = padBySpot.get(targetSpot);
+      const originPad = padBySpot.get(currentSpot);
+      if (!targetPad || !originPad) return;
+
+      const x1 = parseFloat(originPad.dataset.x);
+      const y1 = parseFloat(originPad.dataset.y);
+      const x2 = parseFloat(targetPad.dataset.x);
+      const y2 = parseFloat(targetPad.dataset.y);
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const dist = Math.hypot(dx, dy);
+
+      if (dist > 0.5 && frogRotator) {
+        const targetAngle = (Math.atan2(dy, dx) * 180) / Math.PI + 90;
+        const delta = ((((targetAngle - currentAngle) % 360) + 540) % 360) - 180;
+        currentAngle += delta;
+        frogRotator.style.setProperty("--frog-angle", `${currentAngle.toFixed(1)}deg`);
       }
 
-      entry.target.classList.add("is-visible");
-      observer.unobserve(entry.target);
+      const jumpHeight = dist > 0.5 ? Math.round(Math.max(30, Math.min(58, dist * 0.85))) : 24;
+      frog.style.setProperty("--jump-height", `${jumpHeight}px`);
+      frog.style.left = `${x2}%`;
+      frog.style.top = `${y2}%`;
+
+      if (targetSpot !== currentSpot) {
+        restartClass(originPad, "is-releasing");
+        triggerRipple(currentSpot, false);
+        restartClass(targetPad, "is-landing");
+        triggerRipple(targetSpot, true);
+      } else {
+        restartClass(targetPad, "is-landing");
+        triggerRipple(targetSpot, true);
+      }
+
+      restartClass(frog, "is-jumping");
+
+      currentSpot = targetSpot;
+      pond.dataset.spot = targetSpot;
+      pads.forEach((pad) => {
+        pad.setAttribute("aria-pressed", String(pad.dataset.spot === targetSpot));
+      });
+    };
+
+    pads.forEach((pad) => {
+      pad.addEventListener("click", () => {
+        jumpToSpot(pad.dataset.spot);
+      });
     });
-  }, { rootMargin: "0px 0px -24px 0px", threshold: 0.12 });
 
-  revealItems.forEach((item) => {
-    item.classList.add("reveal");
-    revealObserver.observe(item);
-  });
-}
-
-themeToggle.addEventListener("click", () => {
-  const nextTheme = document.documentElement.dataset.theme === "light" ? "dark" : "light";
-  const isDark = nextTheme === "dark";
-  document.documentElement.dataset.theme = nextTheme;
-  themeToggle.setAttribute("aria-label", isDark ? "Passer en mode clair" : "Passer en mode sombre");
-  themeToggle.textContent = isDark ? "Clair" : "Sombre";
-  themeColor.setAttribute("content", isDark ? "#102f31" : "#e2e2c4");
-});
+    frog.addEventListener("click", () => {
+      const otherPads = pads.filter((pad) => pad.dataset.spot !== currentSpot);
+      if (otherPads.length === 0) return;
+      const nextPad = otherPads[Math.floor(Math.random() * otherPads.length)];
+      jumpToSpot(nextPad.dataset.spot);
+    });
+  }
+})();
