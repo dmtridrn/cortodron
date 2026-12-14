@@ -10,7 +10,7 @@
   --background-glow: rgb(90 171 169 / 9%);
   --card-radius: 18px;
   --chip-radius: 999px;
-  --width: 1080px;
+  --width: 1280px;
 }
 
 :root[data-theme="light"] {
@@ -36,7 +36,7 @@ html {
 body {
   margin: 0;
   background-color: var(--background);
-  background-image: radial-gradient(ellipse at 50% 0%, var(--background-glow), transparent 58%);
+  background-image: radial-gradient(ellipse at 50% 0%, var(--background-glow), transparent 100%);
   color: var(--foreground);
   font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -75,7 +75,15 @@ button:focus-visible {
 
 .page {
   width: min(var(--width), calc(100% - 48px));
+  min-height: 100vh;
+  min-height: 100svh;
   margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1;
 }
 
 .header {
@@ -134,7 +142,8 @@ button:focus-visible {
 }
 
 .hero {
-  min-height: 430px;
+  min-height: max(430px, calc(100vh - 72px));
+  min-height: max(430px, calc(100svh - 72px));
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: center;
@@ -202,7 +211,7 @@ h1 {
 .pond-stage {
   position: relative;
   width: 100%;
-  max-width: 510px;
+  max-width: 580px;
   aspect-ratio: 1;
   margin: 0 auto;
   isolation: isolate;
